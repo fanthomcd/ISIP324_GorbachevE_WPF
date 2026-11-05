@@ -7,6 +7,18 @@
         mc:Ignorable="d"
         Title="MainWindow" Height="450" Width="800">
     <Grid>
-        
+        <Grid.RowDefinitions>
+            <RowDefinition Height="50"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="50"/>
+        </Grid.RowDefinitions>
+        <TextBlock Text="Машину выбирай.ру" Grid.Row="0" TextAlignment="Center" VerticalAlignment="Center" FontSize="25" Margin="5 0"/>
+        <Frame x:Name="Frame" Grid.Row="1" Source="Pages/Engine.xaml" NavigationUIVisibility="Hidden"/>
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center">
+            <TextBlock x:Name="Progress" Text="1/5" TextAlignment="Center" VerticalAlignment="Center" FontSize="25" Margin="15 0"/>
+            <ProgressBar x:Name="ProgressBar" Minimum="0" Maximum="5" Value="1" Background="Black" Foreground="Aqua" Width="500" Height="33" Margin="5 5 30 5"/>
+            <Button x:Name="Back" Content="Back" Click="Back_Click"/>
+            <Button x:Name="Forward" Content="Forward" Click="Forward_Click"/> <!--Height=33  Margin=5 0 Padding=5-->
+        </StackPanel>
     </Grid>
 </Window>

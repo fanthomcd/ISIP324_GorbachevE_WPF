@@ -1,0 +1,31 @@
+﻿<Page x:Class="ISIP324_GorbachevE.Pages.Additional"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:ISIP324_GorbachevE.Pages"
+      mc:Ignorable="d" 
+      d:DesignHeight="450" d:DesignWidth="800"
+      Title="Additional">
+
+    <Grid>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <StackPanel Orientation="Vertical" Margin="0 0 100 0">
+                <TextBlock Text="Choose Color"/>
+                <RadioButton x:Name="C1" GroupName="Color" Content="Green"/>
+                <RadioButton x:Name="C2" GroupName="Color" Content="Red"/>
+                <RadioButton x:Name="C3" GroupName="Color" Content="Yellow"/>
+                <RadioButton x:Name="C4" GroupName="Color" Content="Blue"/>
+                <RadioButton x:Name="C5" GroupName="Color" Content="Cyan"/>
+            </StackPanel>
+            <StackPanel Orientation="Vertical">
+                <TextBlock Text="Choose Additional Options"/>
+                <CheckBox x:Name="A1" Content="Пятое колесо"/>
+                <CheckBox x:Name="A2" Content="Тележка впридачу"/>
+                <CheckBox x:Name="A3" Content="Подстаканник"/>
+                <CheckBox x:Name="A4" Content="Подмашинник"/>
+                <CheckBox x:Name="A5" Content="Еврей"/>
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</Page>
