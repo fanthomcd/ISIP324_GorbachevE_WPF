@@ -20,9 +20,24 @@ namespace ISIP324_GorbachevE.Pages
     /// </summary>
     public partial class Total : Page
     {
+        Car car;
         public Total(Car car)
         {
             InitializeComponent();
+            this.car = car;
+            this.Loaded += Total_Loaded;
+        }
+
+        private void Total_Loaded(object sender, RoutedEventArgs e)
+        {
+            TotalText.Text = car.TotalPrice.ToString() + " ";
+            Model.Text = $"Модель: {car.Model};";
+            Engine.Text = $"Двигатель: {car.Engine};";
+            Color.Text = $"Цвет: {car.Color};";
+            string adds = "";
+            if (car.Additionals != null) foreach (string a in car.Additionals) adds += a + "; ";
+            adds.Trim(new char[] { ';', ' ' });
+            Additionals.Text = $"Дополнительные опции: {adds};";
         }
     }
 }

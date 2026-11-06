@@ -9,21 +9,21 @@
       Title="Form">
 
     <Grid>
+        <TextBlock Text="Завершение заявки" Style="{StaticResource HTBlS}"/>
         <StackPanel Orientation="Vertical" HorizontalAlignment="Center" VerticalAlignment="Center">
-            <TextBlock Text="FORM" FontSize="75" TextAlignment="Center"/>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                <TextBlock Text="FIO"/>
-                <TextBox x:Name="FIOTB" Width="150"/>
+                <TextBlock Text="FIO" Style="{StaticResource BTBlS}"/>
+                <TextBox x:Name="FIOTB" Style="{StaticResource TBxS}"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                <TextBlock Text="Phone"/>
-                <TextBox x:Name="PhoneTB" Width="130"/>
+                <TextBlock Text="Phone" Style="{StaticResource BTBlS}"/>
+                <TextBox x:Name="PhoneTB" Style="{StaticResource TBxS}" MaxLength="12"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                <TextBlock Text="Pochta"/>
-                <TextBox x:Name="PochtaTB" Width="130"/>
+                <TextBlock Text="Pochta" Style="{StaticResource BTBlS}"/>
+                <TextBox x:Name="PochtaTB" Style="{StaticResource TBxS}"/>
             </StackPanel>
-            <Button x:Name="Send" Content="Send" IsEnabled="False"/>
+            <Button x:Name="Send" Content="Send" IsEnabled="False" Style="{StaticResource BS}"/>
         </StackPanel>
     </Grid>
 </Page>

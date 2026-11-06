@@ -9,10 +9,15 @@
       Title="Credit">
 
     <Grid>
-        <StackPanel HorizontalAlignment="Center">
-            <TextBlock Text="CREDIT" FontSize="75" TextAlignment="Center"/>
-            <Slider x:Name="PercentSlider" Minimum="10" Maximum="50" IsSnapToTickEnabled="True" TickPlacement="BottomRight" Margin="10 5"/>
-            <TextBlock x:Name="PercentTB" Text="Процент первоначального взноса: __%" FontSize="20"/>
+        <TextBlock Text="Кредит"  Style="{StaticResource HTBlS}"/>
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Slider x:Name="PercentSlider" Minimum="10" Maximum="50" ValueChanged="PercentSlider_ValueChanged" IsSnapToTickEnabled="True" TickPlacement="BottomRight" Margin="20 1"/>
+            <TextBlock x:Name="PercentTB" Text="Процент первоначального взноса: __%" Style="{StaticResource BTBlS}"/>
+            <Slider x:Name="MonthSlider" Minimum="12" ValueChanged="MonthSlider_ValueChanged" Maximum="96" IsSnapToTickEnabled="True" TickPlacement="BottomRight" Margin="20 1"/>
+            <TextBlock x:Name="MonthTB" Text="На __ мес." Style="{StaticResource BTBlS}"/>
+            <TextBlock x:Name="FirstPayment" Text="Первый взнос: __ руб." Style="{StaticResource BTBlS}"/>
+            <TextBlock x:Name="TotalPayment" Text="Всего вы взяли: __ руб." Style="{StaticResource BTBlS}"/>
+            <TextBlock x:Name="MonthlyPayment" Text="В месяц: __ руб." Style="{StaticResource BTBlS}"/>
 
         </StackPanel>
     </Grid>

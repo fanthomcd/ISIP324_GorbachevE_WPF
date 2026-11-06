@@ -9,21 +9,22 @@
       Title="Engine">
 
     <Grid>
+        <TextBlock Text="Движок и модели" Style="{StaticResource HTBlS}"/>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
             <StackPanel Orientation="Vertical" Margin="0 0 100 0">
-                <RadioButton x:Name="M1" GroupName="Engine" Content="Model #1"/>
-                <RadioButton x:Name="M2" GroupName="Engine" Content="Model #2"/>
-                <RadioButton x:Name="M3" GroupName="Engine" Content="Model #3"/>
-                <RadioButton x:Name="M4" GroupName="Engine" Content="Model #4"/>
-                <RadioButton x:Name="M5" GroupName="Engine" Content="Model #5"/>
+                <RadioButton Style="{StaticResource RBS}" Checked="M_Checked" Unchecked="M_Unchecked" x:Name="M1" GroupName="Model" Content="Model #1"/>
+                <RadioButton Style="{StaticResource RBS}" Checked="M_Checked" Unchecked="M_Unchecked" x:Name="M2" GroupName="Model" Content="Model #2"/>
+                <RadioButton Style="{StaticResource RBS}" Checked="M_Checked" Unchecked="M_Unchecked" x:Name="M3" GroupName="Model" Content="Model #3"/>
+                <RadioButton Style="{StaticResource RBS}" Checked="M_Checked" Unchecked="M_Unchecked" x:Name="M4" GroupName="Model" Content="Model #4"/>
+                <RadioButton Style="{StaticResource RBS}" Checked="M_Checked" Unchecked="M_Unchecked" x:Name="M5" GroupName="Model" Content="Model #5"/>
             </StackPanel>
 
             <StackPanel Orientation="Vertical">
-                <RadioButton x:Name="E1" GroupName="Engine" Content="Engine #1"/>
-                <RadioButton x:Name="E2" GroupName="Engine" Content="Engine #2"/>
-                <RadioButton x:Name="E3" GroupName="Engine" Content="Engine #3"/>
-                <RadioButton x:Name="E4" GroupName="Engine" Content="Engine #4"/>
-                <RadioButton x:Name="E5" GroupName="Engine" Content="Engine #5"/>
+                <RadioButton Style="{StaticResource RBS}" Checked="E_Checked" Unchecked="E_Unchecked" x:Name="E1" GroupName="Engine" Content="Engine #1"/>
+                <RadioButton Style="{StaticResource RBS}" Checked="E_Checked" Unchecked="E_Unchecked" x:Name="E2" GroupName="Engine" Content="Engine #2"/>
+                <RadioButton Style="{StaticResource RBS}" Checked="E_Checked" Unchecked="E_Unchecked" x:Name="E3" GroupName="Engine" Content="Engine #3"/>
+                <RadioButton Style="{StaticResource RBS}" Checked="E_Checked" Unchecked="E_Unchecked" x:Name="E4" GroupName="Engine" Content="Engine #4"/>
+                <RadioButton Style="{StaticResource RBS}" Checked="E_Checked" Unchecked="E_Unchecked" x:Name="E5" GroupName="Engine" Content="Engine #5"/>
             </StackPanel>
         </StackPanel>
     </Grid>

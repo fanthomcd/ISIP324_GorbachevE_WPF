@@ -9,22 +9,23 @@
       Title="Additional">
 
     <Grid>
+        <TextBlock Text="Цвета и addaвки" Style="{StaticResource HTBlS}"/>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
             <StackPanel Orientation="Vertical" Margin="0 0 100 0">
                 <TextBlock Text="Choose Color"/>
-                <RadioButton x:Name="C1" GroupName="Color" Content="Green"/>
-                <RadioButton x:Name="C2" GroupName="Color" Content="Red"/>
-                <RadioButton x:Name="C3" GroupName="Color" Content="Yellow"/>
-                <RadioButton x:Name="C4" GroupName="Color" Content="Blue"/>
-                <RadioButton x:Name="C5" GroupName="Color" Content="Cyan"/>
+                <RadioButton Style="{StaticResource RBS}" Checked="C_Checked" Unchecked="C_Unchecked" x:Name="C1" GroupName="Color" Content="Green"/>
+                <RadioButton Style="{StaticResource RBS}" Checked="C_Checked" Unchecked="C_Unchecked" x:Name="C2" GroupName="Color" Content="Red"/>
+                <RadioButton Style="{StaticResource RBS}" Checked="C_Checked" Unchecked="C_Unchecked" x:Name="C3" GroupName="Color" Content="Yellow"/>
+                <RadioButton Style="{StaticResource RBS}" Checked="C_Checked" Unchecked="C_Unchecked" x:Name="C4" GroupName="Color" Content="Blue"/>
+                <RadioButton Style="{StaticResource RBS}" Checked="C_Checked" Unchecked="C_Unchecked" x:Name="C5" GroupName="Color" Content="Cyan"/>
             </StackPanel>
             <StackPanel Orientation="Vertical">
                 <TextBlock Text="Choose Additional Options"/>
-                <CheckBox x:Name="A1" Content="Пятое колесо"/>
-                <CheckBox x:Name="A2" Content="Тележка впридачу"/>
-                <CheckBox x:Name="A3" Content="Подстаканник"/>
-                <CheckBox x:Name="A4" Content="Подмашинник"/>
-                <CheckBox x:Name="A5" Content="Еврей"/>
+                <CheckBox Style="{StaticResource CBS}" Checked="A_Checked" Unchecked="A_Unchecked" x:Name="A1" Content="Пятое колесо"/>
+                <CheckBox Style="{StaticResource CBS}" Checked="A_Checked" Unchecked="A_Unchecked" x:Name="A2" Content="Тележка впридачу"/>
+                <CheckBox Style="{StaticResource CBS}" Checked="A_Checked" Unchecked="A_Unchecked" x:Name="A3" Content="Подстаканник"/>
+                <CheckBox Style="{StaticResource CBS}" Checked="A_Checked" Unchecked="A_Unchecked" x:Name="A4" Content="Подмашинник"/>
+                <CheckBox Style="{StaticResource CBS}" Checked="A_Checked" Unchecked="A_Unchecked" x:Name="A5" Content="Еврей"/>
             </StackPanel>
         </StackPanel>
     </Grid>

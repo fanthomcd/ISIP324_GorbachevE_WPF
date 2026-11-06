@@ -9,12 +9,13 @@
       Title="Total">
 
     <Grid>
-        <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
-            <TextBlock Text="TOTAL: 000 рублей" FontSize="75"/>
-            <TextBlock Text="Вы выбрали:" FontSize="64"/>
-            <TextBlock x:Name="Model"/>
-            <TextBlock x:Name="Engine"/>
-            <TextBlock x:Name="Color"/>
+        <TextBlock Text="Игого" Style="{StaticResource HTBlS}"/>
+        <StackPanel Orientation="Vertical" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <TextBlock x:Name="TotalText" Text="TOTAL: 000 рублей" FontSize="45" Style="{StaticResource BTBlS}"/>
+            <TextBlock Text="Вы выбрали:" FontSize="30" Style="{StaticResource BTBlS}"/>
+            <TextBlock x:Name="Model" Style="{StaticResource BTBlS}"/>
+            <TextBlock x:Name="Engine" Style="{StaticResource BTBlS}"/>
+            <TextBlock x:Name="Color" Style="{StaticResource BTBlS}"/>
             <TextBlock x:Name="Additionals"/>
         </StackPanel>
     </Grid>
