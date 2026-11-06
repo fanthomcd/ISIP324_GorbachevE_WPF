@@ -20,9 +20,33 @@ namespace ISIP324_GorbachevE.Pages
     /// </summary>
     public partial class Form : Page
     {
+        private Car car;
+
         public Form(Car car)
         {
             InitializeComponent();
+            this.car = car;
+
         }
+
+        private void Total_Loaded(object sender, RoutedEventArgs e)
+        {
+        }
+
+        private void FIOTB_TextChanged(object sender, TextChangedEventArgs e)
+        {
+
+        }
+
+        private void PhoneTB_TextChanged(object sender, TextChangedEventArgs e)
+        {
+
+        }
+
+        private void PochtaTB_TextChanged(object sender, TextChangedEventArgs e)
+        {
+
+        }
+    }
     }
 }

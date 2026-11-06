@@ -21,7 +21,8 @@ namespace ISIP324_GorbachevE.Pages
     public partial class Credit : Page
     {
         private Car car;
-        int total;
+        double total;
+        double totalsum;
 
         public Credit(Car car)
         {
@@ -37,17 +38,25 @@ namespace ISIP324_GorbachevE.Pages
         //<TextBlock x:Name="MonthlyPayment" Text="В месяц: __ руб." Style="{StaticResource BTBlS}"/>
         private void Credit_Loaded(object sender, RoutedEventArgs e)
         {
-
+            total = car.TotalPrice;
         }
 
         private void PercentSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
+            if (PercentTB == null || FirstPayment == null || TotalPayment == null) return;
             Slider PS = sender as Slider;
             PercentTB.Text = $"Процент первоначального взноса: {PS.Value}%";
+            FirstPayment.Text = $"Первый взнос: {total * PS.Value / 100} руб.";
+            totalsum = total * (100 - PS.Value) / 100;
+            TotalPayment.Text = $"Всего вы взяли: {totalsum} руб.";
         }
 
         private void MonthSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
+            if (MonthlyPayment == null || MonthTB == null) return;
+            Slider MS = sender as Slider;
+            MonthTB.Text = $"На {MS.Value} мес.";
+            MonthlyPayment.Text = $"В месяц: {totalsum / MS.Value} руб.";
 
         }
     }
