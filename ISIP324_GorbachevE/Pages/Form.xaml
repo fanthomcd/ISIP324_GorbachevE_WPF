@@ -13,17 +13,18 @@
         <StackPanel Orientation="Vertical" HorizontalAlignment="Center" VerticalAlignment="Center">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                 <TextBlock Text="FIO" Style="{StaticResource BTBlS}"/>
-                <TextBox x:Name="FIOTB" TextChanged="FIOTB_TextChanged" Style="{StaticResource TBxS}"/>
+                <TextBox x:Name="FIOTB" TextChanged="checking" Style="{StaticResource TBxS}"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                 <TextBlock Text="Phone" Style="{StaticResource BTBlS}"/>
-                <TextBox x:Name="PhoneTB" TextChanged="PhoneTB_TextChanged" Style="{StaticResource TBxS}" MaxLength="12"/>
+                <TextBox x:Name="PhoneTB" TextChanged="checking" PreviewTextInput="PhoneTB_PreviewTextInput" Style="{StaticResource TBxS}" MaxLength="12"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                 <TextBlock Text="Pochta" Style="{StaticResource BTBlS}"/>
-                <TextBox x:Name="PochtaTB" TextChanged="PochtaTB_TextChanged" Style="{StaticResource TBxS}"/>
+                <TextBox x:Name="PochtaTB" TextChanged="checking" Style="{StaticResource TBxS}"/>
             </StackPanel>
-            <Button x:Name="Send" Content="Send" IsEnabled="False" Style="{StaticResource BS}"/>
+            <TextBlock x:Name="Warning" Text="Почта должна быть с @ и .!!!!!!" Foreground="red" Style="{StaticResource BTBlS}"/>
+            <Button x:Name="Send" Click="Send_Click" Content="Send" IsEnabled="False" Style="{StaticResource BS}"/>
         </StackPanel>
     </Grid>
 </Page>

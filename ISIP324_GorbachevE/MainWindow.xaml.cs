@@ -28,7 +28,8 @@ namespace ISIP324_GorbachevE
         public string Color;
         public List<string> Additionals = new List<string>();
         public uint CreditMonths;
-        public int CreditPercetage;
+        public double CreditFirstPayment;
+        public double CreditTotal;
         public int TotalPrice = 0;
         public Car() { }
     }

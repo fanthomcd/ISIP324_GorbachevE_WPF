@@ -45,18 +45,25 @@ namespace ISIP324_GorbachevE.Pages
         {
             if (PercentTB == null || FirstPayment == null || TotalPayment == null) return;
             Slider PS = sender as Slider;
+            car.CreditFirstPayment = total * PS.Value / 100;
             PercentTB.Text = $"Процент первоначального взноса: {PS.Value}%";
-            FirstPayment.Text = $"Первый взнос: {total * PS.Value / 100} руб.";
-            totalsum = total * (100 - PS.Value) / 100;
-            TotalPayment.Text = $"Всего вы взяли: {totalsum} руб.";
-        }
+            FirstPayment.Text = $"Первый взнос: {car.CreditFirstPayment} руб.";
+            car.CreditTotal = total * (100 - PS.Value) / 100;
+            TotalPayment.Text = $"Всего вы взяли: {car.CreditTotal} руб.";
+            if (car.CreditMonths != 0)
+            {
+                MonthTB.Text = $"На {car.CreditMonths} мес.";
+                MonthlyPayment.Text = $"В месяц: {Math.Round(car.CreditTotal / MonthSlider.Value)} руб.";
+            }
+            }
 
         private void MonthSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
             if (MonthlyPayment == null || MonthTB == null) return;
             Slider MS = sender as Slider;
-            MonthTB.Text = $"На {MS.Value} мес.";
-            MonthlyPayment.Text = $"В месяц: {totalsum / MS.Value} руб.";
+            car.CreditMonths = Convert.ToUInt32(MS.Value);
+            MonthTB.Text = $"На {car.CreditMonths} мес.";
+            MonthlyPayment.Text = $"В месяц: {Math.Round(car.CreditTotal / MS.Value)} руб.";
 
         }
     }
