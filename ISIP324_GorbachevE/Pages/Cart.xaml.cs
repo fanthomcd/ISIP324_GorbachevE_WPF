@@ -32,6 +32,8 @@ namespace ISIP324_GorbachevE.Pages
 
         private void Cart_Loaded(object sender, RoutedEventArgs e)
         {
+            items = new ObservableCollection<CartItem>(Core.Context.CartItem.ToList());
+            CartListView.ItemsSource = items;
             CartListView.Items.Refresh();
         }
     }

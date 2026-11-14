@@ -35,6 +35,8 @@ namespace ISIP324_GorbachevE.Pages
 
         private void Order_Loaded(object sender, RoutedEventArgs e)
         {
+            OrderItemsList.ItemsSource = ciii;
+            ciii = new ObservableCollection<CartItem>(Core.Context.CartItem.ToList());
             OrderItemsList.Items.Refresh();
         }
 
@@ -74,34 +76,26 @@ namespace ISIP324_GorbachevE.Pages
                 Email = EmailTBX.Text.Trim(),
                 Address = AddressTBX.Text.Trim(),
                 TotalAmount = totalA,
-                OrderItem = null
+                CreatedAt = DateTime.Now
             };
+            Core.Context.Order.Add(o);
             foreach (CartItem ci in Core.Context.CartItem.ToList())
             {
-                Product p = (Core.Context.Product.ToList().Find(pr => pr.Id == ci.ProductId));
-                Core.Context.OrderItem.Add(new OrderItem()
+                Product p = Core.Context.Product.FirstOrDefault(pr => pr.Id == ci.ProductId);
+                if (p != null)
                 {
-                    OrderId = o.Id, PriceAtOrder = p.Price,
-                    ProductId = ci.ProductId,Quantity = ci.Quantity,
-                });
+                    Core.Context.OrderItem.Add(new OrderItem()
+                    {
+                        Order = o,
+                        PriceAtOrder = p.Price,
+                        ProductId = ci.ProductId,
+                        Quantity = ci.Quantity
+                    });
+                }
             }
+            Core.Context.CartItem.RemoveRange(Core.Context.CartItem);
             Core.Context.SaveChanges();
             MessageBox.Show("Заказ успешно оформлен и сохранен в базу данных!", "Успех", MessageBoxButton.OK, MessageBoxImage.Information);
-        }
-
-        private void EmailTBX_TextChanged(object sender, TextChangedEventArgs e)
-        {
-
-        }
-
-        private void NameTBX_TextChanged(object sender, TextChangedEventArgs e)
-        {
-
-        }
-
-        private void AddressTBX_TextChanged(object sender, TextChangedEventArgs e)
-        {
-
         }
     }
 }
