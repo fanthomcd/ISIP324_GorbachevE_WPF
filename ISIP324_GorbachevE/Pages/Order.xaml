@@ -9,6 +9,47 @@
       Title="Order">
 
     <Grid>
-        
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <StackPanel Grid.Column="0" Margin="0,0,20,0">
+            <TextBlock Text="Данные получателя" FontSize="20" FontWeight="Bold" Margin="0,0,0,15"/>
+
+            <TextBlock Text="ФИО:"/>
+            <TextBox x:Name="NameTBX" TextChanged="check" Padding="5" Margin="0 5 0 15"/>
+
+            <TextBlock Text="Электронная почта (Email):"/>
+            <TextBox x:Name="EmailTBX" TextChanged="check" Padding="5" Margin="0 5 0 15"/>
+
+            <TextBlock Text="Адрес доставки:"/>
+            <TextBox x:Name="AddressTBX" TextChanged="check" Padding="5" Height="60" TextWrapping="Wrap" Margin="0 5 0 20"/>
+
+            <Button Content="Заказать" x:Name="OrderBTN" Click="OrderBTN_Click" Background="#E67E22" FontSize="16" FontWeight="Bold"/>
+        </StackPanel>
+
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <TextBlock Text="Ваш заказ" FontSize="18" FontWeight="Bold" Margin="0,0,0,10"/>
+
+            <ListBox x:Name="OrderItemsList" ItemsSource="{Binding ciii}" Grid.Row="1" BorderThickness="0">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal" Margin="0,3">
+                            <TextBlock Text="{Binding Product.Name}" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding Quantity, StringFormat={} x{0}}"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <TextBlock x:Name="FinalTotalText" Text="Здесь что-то будет" FontSize="30" Grid.Row="2" Margin="0,15,0,0"/>
+        </Grid>
     </Grid>
 </Page>

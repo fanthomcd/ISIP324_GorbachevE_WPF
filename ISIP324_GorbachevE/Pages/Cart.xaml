@@ -9,6 +9,24 @@
       Title="Cart">
 
     <Grid>
-        
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Ваша корзина" FontSize="22" FontWeight="Bold" Margin="0,0,0,15"/>
+
+        <ListView x:Name="CartListView" ItemsSource="{Binding items}" Grid.Row="1">
+            <ListView.View>
+                <GridView>
+                    <GridViewColumn Header="Товар" DisplayMemberBinding="{Binding Product.Name}" Width="300"/>
+                    <GridViewColumn Header="Цена" DisplayMemberBinding="{Binding Product.Price, StringFormat={}{0:N0} ₽}" Width="120"/>
+                    <GridViewColumn Header="Количество" DisplayMemberBinding="{Binding Quantity}" Width="100"/>
+                    <GridViewColumn Header="Сумма" DisplayMemberBinding="{Binding TotalPrice, StringFormat={}{0:N0} ₽}" Width="120"/>
+                </GridView>
+            </ListView.View>
+        </ListView>
     </Grid>
+
 </Page>

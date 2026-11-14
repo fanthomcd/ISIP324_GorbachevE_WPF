@@ -5,14 +5,17 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:ISIP324_GorbachevE"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
+        Title="MainWindow" Height="550" Width="800">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="60"/>
             <RowDefinition Height="*"/>
-            <RowDefinition Height="60"/>
         </Grid.RowDefinitions>
-        
-        <Frame x:Name="MainFrame" Source="Pages/Tovari"/>
+        <StackPanel Orientation="Horizontal" Grid.Row="0" HorizontalAlignment="Center">
+            <Button x:Name="CartBTN" Click="CartBTN_Click" Content="Cart"/>
+            <Button x:Name="OrderBTN" Click="OrderBTN_Click" Content="Order"/>
+            <Button x:Name="TovariBTN" Click="TovariBTN_Click" Content="Tovari"/>
+        </StackPanel>
+        <Frame Grid.Row="1" x:Name="MainFrame" NavigationUIVisibility="Hidden"/>
     </Grid>
 </Window>

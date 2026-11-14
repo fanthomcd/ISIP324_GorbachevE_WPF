@@ -36,57 +36,34 @@ namespace ISIP324_GorbachevE
     public partial class MainWindow : Window
     {
         Car car = new Car();
-        Engine enginePage;
-        Additional additionalPage;
-        Total totalPage;
-        Credit creditPage;
-        Form formPage;
+        Cart cartPage;
+        Pages.Order orderPage;
+        Tovari tovariPage;
 
         public MainWindow()
         {
             InitializeComponent();
-            Frame.Navigated += Frame_Navigated;
-
-            enginePage = new Engine(car);
-            additionalPage = new Additional(car);
-            totalPage = new Total(car);
-            creditPage = new Credit(car);
-            formPage = new Form(car);
-
-            Frame.Navigate(enginePage);
+            cartPage = new Cart();
+            orderPage = new Pages.Order();
+            tovariPage = new Tovari();
+            TovariBTN_Click(null, null);
         }
 
-        private void Forward_Click(object sender, RoutedEventArgs e)
+        private void CartBTN_Click(object sender, RoutedEventArgs e)
         {
-            if (Frame.Content is Engine) { Frame.Navigate(additionalPage); }
-            else if (Frame.Content is Additional) { Frame.Navigate(totalPage); }
-            else if (Frame.Content is Total) { Frame.Navigate(creditPage); }
-            else if (Frame.Content is Credit) { Frame.Navigate(formPage); }
-
-            if (ProgressBar.Value < 5) { ProgressBar.Value += 1; }
-            UpdateNavigationUI();
+            MainFrame.Navigate(cartPage);
         }
 
-        private void Frame_Navigated(object sender, NavigationEventArgs e)
+        private void OrderBTN_Click(object sender, RoutedEventArgs e)
         {
-            UpdateNavigationUI();
+            MainFrame.Navigate(orderPage);
+
         }
 
-        private void UpdateNavigationUI()
+        private void TovariBTN_Click(object sender, RoutedEventArgs e)
         {
-            Back.Visibility = Frame.CanGoBack ? Visibility.Visible : Visibility.Collapsed;
-            Forward.Visibility = ProgressBar.Value >= 5 ? Visibility.Collapsed : Visibility.Visible;
-            Progress.Text = $"{ProgressBar.Value}/5";
-        }
+            MainFrame.Navigate(tovariPage);
 
-        private void Back_Click(object sender, RoutedEventArgs e)
-        {
-            if (Frame.CanGoBack)
-            {
-                Frame.GoBack();
-                if (ProgressBar.Value > 1) { ProgressBar.Value -= 1; }
-            }
-            UpdateNavigationUI();
         }
     }
 }

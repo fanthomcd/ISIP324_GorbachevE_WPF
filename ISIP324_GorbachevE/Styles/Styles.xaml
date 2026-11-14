@@ -1,20 +1,20 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Style x:Key="HTBlS" TargetType="TextBlock">
+    <!--<Style TargetType="TextBlock">
         <Setter Property="FontSize" Value="30"/>
         <Setter Property="FontWeight" Value="Bold"/>
         <Setter Property="Foreground" Value="Black"/>
         <Setter Property="Margin" Value="0,0,0,12"/>
         <Setter Property="TextAlignment" Value="Center"/>
-    </Style>
-    <Style x:Key="BTBlS" TargetType="TextBlock">
+    </Style>-->
+    <Style TargetType="TextBlock">
         <Setter Property="FontSize" Value="20"/>
         <Setter Property="Foreground" Value="Black"/>
         <Setter Property="Margin" Value="5"/>
         <Setter Property="TextAlignment" Value="Center"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
-    <Style x:Key="TBxS" TargetType="TextBox">
+    <Style TargetType="TextBox">
         <Setter Property="BorderThickness" Value="2"/>
         <Setter Property="BorderBrush" Value="BlueViolet"/>
         <Setter Property="Width" Value="150"/>
@@ -22,13 +22,13 @@
         <Setter Property="Margin" Value="10"/>
         <Setter Property="TextAlignment" Value="Center"/>
     </Style>
-    <Style x:Key="BS" TargetType="Button">
+    <Style TargetType="Button">
         <Setter Property="BorderThickness" Value="2"/>
         <Setter Property="BorderBrush" Value="BlueViolet"/>
         <Setter Property="MaxWidth" Value="150"/>
         <Setter Property="Padding" Value="4"/>
         <Setter Property="Margin" Value="10"/>
-        <Setter Property="Height" Value="33"/>
+        <Setter Property="Height" Value="40"/>
         <Setter Property="Cursor" Value="IBeam"/>
     </Style>
     <Style x:Key="RBS" TargetType="RadioButton">

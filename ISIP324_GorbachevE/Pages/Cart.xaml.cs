@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -20,9 +21,18 @@ namespace ISIP324_GorbachevE.Pages
     /// </summary>
     public partial class Cart : Page
     {
+        ObservableCollection<CartItem> items { get; set; }
         public Cart()
         {
             InitializeComponent();
+            items = new ObservableCollection<CartItem>(Core.Context.CartItem.ToList());
+            CartListView.ItemsSource = items;
+            this.Loaded += Cart_Loaded;
+        }
+
+        private void Cart_Loaded(object sender, RoutedEventArgs e)
+        {
+            CartListView.Items.Refresh();
         }
     }
 }

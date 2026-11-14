@@ -1,6 +1,9 @@
-﻿using System;
+﻿using ISIP324_GorbachevE.Windows;
+using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
+using System.Runtime.ConstrainedExecution;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
@@ -20,9 +23,85 @@ namespace ISIP324_GorbachevE.Pages
     /// </summary>
     public partial class Order : Page
     {
+        decimal total = 0;
+        int totalA = 0;
+        ObservableCollection<CartItem> ciii = new ObservableCollection<CartItem>(Core.Context.CartItem.ToList());
         public Order()
         {
             InitializeComponent();
+            OrderItemsList.ItemsSource = ciii;
+            this.Loaded += Order_Loaded;
+        }
+
+        private void Order_Loaded(object sender, RoutedEventArgs e)
+        {
+            OrderItemsList.Items.Refresh();
+        }
+
+        private void check(object sender, RoutedEventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(EmailTBX.Text) || !EmailTBX.Text.Contains('@') || !EmailTBX.Text.Contains('.'))
+            {
+                FinalTotalText.Text = "Почта инвалид!!!";
+                FinalTotalText.Foreground = Brushes.Red;
+            }
+            else if (string.IsNullOrWhiteSpace(NameTBX.Text))
+            {
+                FinalTotalText.Text = "Name инвалид!!!";
+                FinalTotalText.Foreground = Brushes.Red;
+            }
+            else if (string.IsNullOrWhiteSpace(AddressTBX.Text))
+            {
+                FinalTotalText.Text = "Assredd инвалид!!!";
+                FinalTotalText.Foreground = Brushes.Red;
+            } else
+            {
+                List<Product> p = Core.Context.Product.ToList();
+                foreach (CartItem ci in Core.Context.CartItem.ToList())
+                {
+                    total += ci.Quantity * (p.Find(pr => pr.Id == ci.ProductId).Price);
+                    totalA += ci.Quantity;
+                }
+                FinalTotalText.Text = $"Общая сумма: {total} ₽";
+            }
+        }
+
+        private void OrderBTN_Click(object sender, RoutedEventArgs e)
+        {
+            ISIP324_GorbachevE.Order o = new ISIP324_GorbachevE.Order()
+            {
+                CustomerName = NameTBX.Text.Trim(),
+                Email = EmailTBX.Text.Trim(),
+                Address = AddressTBX.Text.Trim(),
+                TotalAmount = totalA,
+                OrderItem = null
+            };
+            foreach (CartItem ci in Core.Context.CartItem.ToList())
+            {
+                Product p = (Core.Context.Product.ToList().Find(pr => pr.Id == ci.ProductId));
+                Core.Context.OrderItem.Add(new OrderItem()
+                {
+                    OrderId = o.Id, PriceAtOrder = p.Price,
+                    ProductId = ci.ProductId,Quantity = ci.Quantity,
+                });
+            }
+            Core.Context.SaveChanges();
+            MessageBox.Show("Заказ успешно оформлен и сохранен в базу данных!", "Успех", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
+        private void EmailTBX_TextChanged(object sender, TextChangedEventArgs e)
+        {
+
+        }
+
+        private void NameTBX_TextChanged(object sender, TextChangedEventArgs e)
+        {
+
+        }
+
+        private void AddressTBX_TextChanged(object sender, TextChangedEventArgs e)
+        {
+
         }
     }
 }
