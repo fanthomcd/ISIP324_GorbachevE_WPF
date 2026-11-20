@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:ISIP324_GorbachevE.Pages"
         mc:Ignorable="d"
         Title="MainPage" Height="450" Width="800">
-    <Grid HorizontalAlignment="Center">
+    <Grid Margin="5" HorizontalAlignment="Center">
         <Grid.RowDefinitions>
             <RowDefinition Height="auto"/>
             <RowDefinition Height="*"/>
@@ -26,6 +26,11 @@
             </WrapPanel>
         </Grid>
         <ListBox Grid.Row="1" x:Name="FLB" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="Focusable" Value="False"/>
+                </Style>
+            </ListBox.ItemContainerStyle>
             <ListBox.ItemsPanel>
                 <ItemsPanelTemplate>
                     <WrapPanel />

@@ -5,8 +5,9 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:ISIP324_GorbachevE.Windows"
         mc:Ignorable="d"
-        Title="LoginWindow" Height="450" Width="800">
+        Title="LoginWindow" Height="300" Width="400">
     <StackPanel VerticalAlignment="Center">
+        <TextBlock>Login</TextBlock>
         <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
             <TextBlock x:Name="LoginText" Text="LOGINь?"/>
             <TextBox x:Name="LoginBox" ToolTip="Login" FontSize="16" TextAlignment="Center"/>
@@ -18,6 +19,7 @@
 
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
             <Button Height="40" Content="ОК" IsDefault="True" Click="Ok_Click"/>
+            <Button x:Name="RegisterBTN" Height="40" Content="Register" Click="RegisterBTN_Click"/>
             <Button Height="40" Content="Отмена" IsCancel="True"/>
         </StackPanel>
     </StackPanel>

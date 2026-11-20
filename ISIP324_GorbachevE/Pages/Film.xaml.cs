@@ -10,6 +10,7 @@ using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Navigation;
 using System.Windows.Shapes;
 
 namespace ISIP324_GorbachevE.Pages
@@ -19,9 +20,34 @@ namespace ISIP324_GorbachevE.Pages
     /// </summary>
     public partial class Film : Page
     {
-        public Film()
+        Movie Fil;
+        public Film(int? filmId)
         {
             InitializeComponent();
+            Fil = Core.Context.Movie.ToList().FirstOrDefault(f => f.Id == filmId);
+            this.Loaded += Film_Loaded;
+        }
+
+        private void Film_Loaded(object sender, RoutedEventArgs e)
+        {
+            DateTB.Text = Fil.ReleaseDate.ToString();
+            DescriptionTB.Text = Fil.Description.ToString();
+            RatingTB.Text = $"{Fil.Rating.ToString()}/10";
+            TitleTB.Text = Fil.Title.ToString();
+            if (!string.IsNullOrWhiteSpace(Fil.PosterUrl))
+            {
+                Poster.Source = new BitmapImage(new Uri(Fil.PosterUrl, UriKind.RelativeOrAbsolute));
+            }
+
+        }
+
+        private void Back_Click(object sender, RoutedEventArgs e)
+        {
+            NavigationService?.GoBack();
+        }
+        private void TicketBTN_Click(object sender, RoutedEventArgs e)
+        {
+            //
         }
     }
 }

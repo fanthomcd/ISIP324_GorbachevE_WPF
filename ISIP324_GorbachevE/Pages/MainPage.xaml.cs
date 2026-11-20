@@ -77,7 +77,11 @@ namespace ISIP324_GorbachevE.Pages
         }
         private void TicketBTN_Click(object sender, RoutedEventArgs e)
         {
-            //NavigationService.Navigate(new Film((sender as Button).Tag));
+            if (sender is Button btn && btn.Tag != null)
+            {
+                int filmId = Convert.ToInt32(btn.Tag);
+                NavigationService.Navigate(new Film(filmId));
+            }
         }
     }
 }

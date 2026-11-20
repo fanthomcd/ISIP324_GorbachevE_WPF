@@ -38,5 +38,19 @@ namespace ISIP324_GorbachevE.Windows
                 MessageBox.Show("Incorrect", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
+
+        private void RegisterBTN_Click(object sender, RoutedEventArgs e)
+        {
+            RegisterWindow rw = new RegisterWindow();
+
+            if (rw.ShowDialog() == true)
+            {
+                if (rw.u != null)
+                {
+                    LoginBox.Text = rw.u.Login;
+                    PasswordBox.Text = rw.u.PasswordHash;
+                }
+            }
+        }
     }
 }
