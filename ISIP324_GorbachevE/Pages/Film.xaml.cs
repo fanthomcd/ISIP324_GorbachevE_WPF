@@ -26,6 +26,7 @@ namespace ISIP324_GorbachevE.Pages
             InitializeComponent();
             Fil = Core.Context.Movie.ToList().FirstOrDefault(f => f.Id == filmId);
             this.Loaded += Film_Loaded;
+            HLB.ItemsSource = Core.Context.Session.Where(s => s.MovieId == Fil.Id).ToList();
         }
 
         private void Film_Loaded(object sender, RoutedEventArgs e)
