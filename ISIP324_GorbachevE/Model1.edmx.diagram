@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="991add03551346b6ba937353ba66f512" Name="Diagram1">
+        <EntityTypeShape EntityType="CinemaDBModel.Genre" Width="1.5" PointX="1.5" PointY="12.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="CinemaDBModel.Hall" Width="1.5" PointX="0.75" PointY="4.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="CinemaDBModel.Movie" Width="1.5" PointX="0.75" PointY="8.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="CinemaDBModel.Seat" Width="1.5" PointX="3" PointY="5" IsExpanded="true" />
+        <EntityTypeShape EntityType="CinemaDBModel.Session" Width="1.5" PointX="3" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="CinemaDBModel.Ticket" Width="1.5" PointX="5.25" PointY="4.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="CinemaDBModel.User" Width="1.5" PointX="3" PointY="8.875" IsExpanded="true" />
+        <AssociationConnector Association="CinemaDBModel.FK__Seat__HallId__5CD6CB2B" ManuallyRouted="false" />
+        <AssociationConnector Association="CinemaDBModel.FK__Session__HallId__60A75C0F" ManuallyRouted="false" />
+        <AssociationConnector Association="CinemaDBModel.FK__Session__MovieId__5FB337D6" ManuallyRouted="false" />
+        <AssociationConnector Association="CinemaDBModel.FK__Ticket__SeatId__6754599E" ManuallyRouted="false" />
+        <AssociationConnector Association="CinemaDBModel.FK__Ticket__SessionI__66603565" ManuallyRouted="false" />
+        <AssociationConnector Association="CinemaDBModel.FK__Ticket__UserId__656C112C" ManuallyRouted="false" />
+        <AssociationConnector Association="CinemaDBModel.MovieGenre" ManuallyRouted="false" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

@@ -1,0 +1,24 @@
+﻿<Window x:Class="ISIP324_GorbachevE.Windows.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:ISIP324_GorbachevE.Windows"
+        mc:Ignorable="d"
+        Title="LoginWindow" Height="450" Width="800">
+    <StackPanel VerticalAlignment="Center">
+        <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
+            <TextBlock x:Name="LoginText" Text="LOGINь?"/>
+            <TextBox x:Name="LoginBox" ToolTip="Login" FontSize="16" TextAlignment="Center"/>
+        </StackPanel>
+        <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
+            <TextBlock x:Name="PasswordText" Text="PASSWORDь?"/>
+            <TextBox x:Name="PasswordBox" ToolTip="123456" FontSize="16" TextAlignment="Center"/>
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+            <Button Height="40" Content="ОК" IsDefault="True" Click="Ok_Click"/>
+            <Button Height="40" Content="Отмена" IsCancel="True"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

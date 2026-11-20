@@ -8,17 +8,19 @@
         Title="MainWindow" Height="450" Width="800">
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="60"/>
+            <RowDefinition Height="auto"/>
             <RowDefinition Height="*"/>
-            <RowDefinition Height="60"/>
         </Grid.RowDefinitions>
-        <TextBlock Text="Машину выбирай.ру" Grid.Row="0" VerticalAlignment="Center" Style="{StaticResource HTBlS}"/>
-        <Frame x:Name="Frame" Grid.Row="1" Source="Pages/Engine.xaml" NavigationUIVisibility="Hidden"/>
-        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center">
-            <TextBlock x:Name="Progress" Text="1/5" Style="{StaticResource HTBlS}"/>
-            <ProgressBar x:Name="ProgressBar" Minimum="0" Maximum="5" Value="1" Background="Black" Foreground="Aqua" Width="500" Height="33" Margin="5 5 30 5"/>
-            <Button x:Name="Back" Content="Back" Click="Back_Click" Style="{StaticResource BS}"/>
-            <Button x:Name="Forward" Content="Forward" Click="Forward_Click" Style="{StaticResource BS}"/>
+        <StackPanel Grid.Row="0" HorizontalAlignment="Center" Orientation="Horizontal">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="600"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="Киноsearch" VerticalAlignment="Center" Style="{StaticResource HTBlS}"/>
+                <Button Grid.Column="1" x:Name="LoginBTN" Content="Login" Click="LoginBTN_Click"/>
+            </Grid>
         </StackPanel>
+        <Frame x:Name="MainFrame" Grid.Row="1" Source="Pages/MainPage.xaml" NavigationUIVisibility="Hidden"/>
     </Grid>
 </Window>
