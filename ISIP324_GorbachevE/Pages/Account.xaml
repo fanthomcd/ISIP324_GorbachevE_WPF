@@ -18,6 +18,7 @@
             <TextBlock x:Name="PasswordTB" Text="Password: "/>
             <TextBlock x:Name="LoginTB" Text="Login: "/>
             <Button x:Name="BackBTN" Click="BackBTN_Click" Content="Back"/>
+            <Button x:Name="LogoutBTN" Click="LogoutBTN_Click" Content="Log out"/>
         </StackPanel>
         <WrapPanel Grid.Column="1">
             <ListBox x:Name="TLB" ScrollViewer.HorizontalScrollBarVisibility="Disabled">

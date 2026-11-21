@@ -33,5 +33,14 @@ namespace ISIP324_GorbachevE.Pages
         {
             NavigationService.GoBack();
         }
+        private void LogoutBTN_Click(object sender, RoutedEventArgs e)
+        {
+            Core.CurrentUser = null; 
+            if (Application.Current.MainWindow is MainWindow mainWin)
+            {
+                mainWin.LoginBTN.Content = "Login";
+            }
+            NavigationService.GoBack();
+        }
     }
 }

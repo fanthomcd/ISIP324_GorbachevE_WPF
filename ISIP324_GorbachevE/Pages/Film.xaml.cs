@@ -35,6 +35,7 @@ namespace ISIP324_GorbachevE.Pages
             DescriptionTB.Text = Fil.Description.ToString();
             RatingTB.Text = $"{Fil.Rating.ToString()}/10";
             TitleTB.Text = Fil.Title.ToString();
+            JenreTB.Text = string.Join(", ", Fil.Genre.Select(g => g.Name));
             if (!string.IsNullOrWhiteSpace(Fil.PosterUrl))
             {
                 Poster.Source = new BitmapImage(new Uri(Fil.PosterUrl, UriKind.RelativeOrAbsolute));

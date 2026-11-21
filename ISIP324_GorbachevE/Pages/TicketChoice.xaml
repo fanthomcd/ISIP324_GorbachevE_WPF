@@ -28,8 +28,8 @@
                 <TextBlock x:Name="StartTimeTB"/>
                 <TextBlock x:Name="TicketPriceTB"/>
             </StackPanel>
+            <Image Grid.Column="2" x:Name="Poster" VerticalAlignment="Center" HorizontalAlignment="Center"/>
         </Grid>
-        <Image Grid.Column="2" x:Name="Poster" VerticalAlignment="Center" HorizontalAlignment="Center"/>
         <StackPanel Grid.Row="1" HorizontalAlignment="Center" Width="600">
             <Button x:Name="Buyy" MaxWidth="300" Content="ТЕПЕРЬ УЖЕ ПРЯМ ТОЧНО КУПИТЬ!!!" Click="Buyy_Click"/>
         </StackPanel>

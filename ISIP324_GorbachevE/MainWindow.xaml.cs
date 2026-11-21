@@ -31,6 +31,7 @@ namespace ISIP324_GorbachevE
             InitializeComponent();
         }
 
+
         private void LoginBTN_Click(object sender, RoutedEventArgs e)
         {
             LoginWindow lw = new LoginWindow();

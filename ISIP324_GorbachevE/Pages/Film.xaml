@@ -17,12 +17,13 @@
             <RowDefinition Height="auto"/>
         </Grid.RowDefinitions>
         <Image x:Name="Poster" Grid.Row="1" Grid.Column="0"/>
-        <Button Content="Back" Height="40" Click="TicketBTN_Click" Grid.Column="0" Grid.Row="0"/>
+        <Button Content="Back" Height="40" Click="Back_Click" Grid.Column="0" Grid.Row="0"/>
         <StackPanel Grid.Column="1" Grid.Row="0">
             <TextBlock Grid.Column="1" Grid.Row="0" Style="{StaticResource HTBlS}" TextWrapping="Wrap" Margin="25,5" x:Name="TitleTB"/>
             <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center" Grid.Column="1" Grid.Row="0">
                 <TextBlock x:Name="RatingTB"/>
                 <TextBlock x:Name="DateTB"/>
+                <TextBlock x:Name="JenreTB"/>
             </WrapPanel>
         </StackPanel>
         <StackPanel Grid.Column="1" Grid.Row="1">

@@ -27,7 +27,7 @@ namespace ISIP324_GorbachevE.Pages
             Ses = Core.Context.Session.FirstOrDefault(s => s.Id == sid);
             HallIdTB.Text = Core.Context.Hall.FirstOrDefault(h => h.Id == Ses.HallId).HallName;
             Movie Fil = Core.Context.Movie.FirstOrDefault(f =>  f.Id == Ses.MovieId);
-            MRatingTB.Text = $"{Fil.Rating.ToString()}/10";
+            MRatingTB.Text = $"{Fil.AgeRating.ToString()}/10";
             if (!string.IsNullOrWhiteSpace(Fil.PosterUrl))
             {
                 Poster.Source = new BitmapImage(new Uri(Fil.PosterUrl, UriKind.RelativeOrAbsolute));
@@ -36,6 +36,7 @@ namespace ISIP324_GorbachevE.Pages
             MAgeRatingTB.Text = Fil.Rating.ToString();
             MDescriptionTB.Text = Fil.Description.ToString();
             TicketPriceTB.Text = $"{Ses.TicketPrice.ToString()} рублёв";
+            JenresTB.Text = string.Join(", ", Fil.Genre.Select(g => g.Name));
             sidushki();
         }
         public void sidushki()

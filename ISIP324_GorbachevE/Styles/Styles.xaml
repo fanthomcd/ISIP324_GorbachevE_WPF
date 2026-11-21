@@ -45,4 +45,7 @@
         <Setter Property="Height" Value="33"/>
         <Setter Property="Cursor" Value="IBeam"/>
     </Style>
+    <Style TargetType="Image">
+        <Setter Property="MaxWidth" Value="200"/>
+    </Style>
 </ResourceDictionary>
