@@ -41,7 +41,6 @@
     <Style TargetType="CheckBox">
         <Setter Property="BorderThickness" Value="2"/>
         <Setter Property="BorderBrush" Value="BlueViolet"/>
-        <Setter Property="MaxWidth" Value="150"/>
         <Setter Property="Padding" Value="4"/>
         <Setter Property="Height" Value="33"/>
         <Setter Property="Cursor" Value="IBeam"/>

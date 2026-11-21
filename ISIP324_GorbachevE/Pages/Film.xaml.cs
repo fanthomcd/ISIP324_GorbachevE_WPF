@@ -48,7 +48,18 @@ namespace ISIP324_GorbachevE.Pages
         }
         private void TicketBTN_Click(object sender, RoutedEventArgs e)
         {
-            //
+            if (sender is Button btn && btn.Tag != null)
+            {
+                if (Core.CurrentUser != null)
+                {
+                    int sessionId = Convert.ToInt32(btn.Tag);
+                    NavigationService.Navigate(new ChosenSession(sessionId));
+                } else
+                {
+                    MessageBox.Show("ТЫЫЫЫ НЕ ЗАЛОГИНИЛСЯ!", "Сволочь, а", MessageBoxButton.OK, MessageBoxImage.Information);
+
+                }
+            }
         }
     }
 }

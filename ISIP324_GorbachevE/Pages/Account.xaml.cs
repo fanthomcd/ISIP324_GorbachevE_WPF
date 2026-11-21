@@ -23,6 +23,15 @@ namespace ISIP324_GorbachevE.Pages
         public Account()
         {
             InitializeComponent();
+            TLB.ItemsSource = Core.Context.Ticket.Where(t => t.UserId == Core.CurrentUser.Id).ToList();
+            NameTB.Text = Core.CurrentUser.FullName;
+            LoginTB.Text = Core.CurrentUser.Login;
+            PasswordTB.Text = Core.CurrentUser.PasswordHash;
+        }
+
+        private void BackBTN_Click(object sender, RoutedEventArgs e)
+        {
+            NavigationService.GoBack();
         }
     }
 }

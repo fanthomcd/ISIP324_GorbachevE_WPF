@@ -7,6 +7,31 @@
         mc:Ignorable="d"
         Title="TicketChoice" Height="450" Width="800">
     <Grid>
-        
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="auto"/>
+        </Grid.RowDefinitions>
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <TextBlock x:Name="MTitleTB"/>
+                <TextBlock x:Name="MRatingTB"/>
+                <TextBlock x:Name="MDescriptionTB" TextWrapping="Wrap"/>
+                <TextBlock x:Name="MAgeRatingTB"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <TextBlock x:Name="HallIdTB"/>
+                <TextBlock x:Name="StartTimeTB"/>
+                <TextBlock x:Name="TicketPriceTB"/>
+            </StackPanel>
+        </Grid>
+        <Image Grid.Column="2" x:Name="Poster" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+        <StackPanel Grid.Row="1" HorizontalAlignment="Center" Width="600">
+            <Button x:Name="Buyy" MaxWidth="300" Content="ТЕПЕРЬ УЖЕ ПРЯМ ТОЧНО КУПИТЬ!!!" Click="Buyy_Click"/>
+        </StackPanel>
     </Grid>
 </Page>

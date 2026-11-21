@@ -26,7 +26,6 @@ namespace ISIP324_GorbachevE
 
     public partial class MainWindow : Window
     {
-        User user = null;
         public MainWindow()
         {
             InitializeComponent();
@@ -36,21 +35,19 @@ namespace ISIP324_GorbachevE
         {
             LoginWindow lw = new LoginWindow();
 
-            if (user == null)
+            if (Core.CurrentUser == null)
             {
                 if (lw.ShowDialog() == true)
                 {
                     if (lw.userLogin != null)
                     {
-                        user = Core.Context.User.ToList().FirstOrDefault(u => u.Login == lw.userLogin);
-                        LoginBTN.Content = $"{lw.userLogin}. Выйти?";
+                        Core.CurrentUser = Core.Context.User.ToList().FirstOrDefault(u => u.Login == lw.userLogin);
+                        LoginBTN.Content = $"{lw.userLogin}";
                     }
                 }
             } else
             {
-                user = null;
-                LoginBTN.Content = "Login";
-                MessageBox.Show("Вышли(((", "Блин(((", MessageBoxButton.OK, MessageBoxImage.Hand);
+                MainFrame.Navigate(new Account());
             }
         }
 

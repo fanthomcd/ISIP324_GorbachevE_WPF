@@ -5,8 +5,35 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:ISIP324_GorbachevE.Pages"
         mc:Ignorable="d"
-        Title="ChosenSession" Height="450" Width="800">
+        Title="ChosenSession" Height="600" Width="800">
     <Grid>
-        
+        <Grid.RowDefinitions>
+            <RowDefinition Height="200"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <TextBlock x:Name="MTitleTB"/>
+                <TextBlock x:Name="MRatingTB"/>
+                <TextBlock x:Name="MDescriptionTB" TextWrapping="Wrap"/>
+                <TextBlock x:Name="MAgeRatingTB"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <TextBlock x:Name="HallIdTB"/>
+                <TextBlock x:Name="StartTimeTB"/>
+                <TextBlock x:Name="TicketPriceTB"/>
+            </StackPanel>
+        </Grid>
+        <Image Grid.Column="2" x:Name="Poster" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+        <StackPanel Grid.Row="1" HorizontalAlignment="Center" Width="600">
+            <CheckBox x:Name="HideOccupied" HorizontalAlignment="Center" Click="HideOccupied_Click" Content="Скрыть уже купленные"/>
+            <Button x:Name="Buy" Content="КУПИТЬ!!!" Click="Buy_Click"/>
+            <StackPanel x:Name="Siduchki" Orientation="Vertical"/>
+        </StackPanel>
     </Grid>
 </Page>

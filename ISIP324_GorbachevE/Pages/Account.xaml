@@ -14,9 +14,10 @@
             <ColumnDefinition Width="600"/>
         </Grid.ColumnDefinitions>
         <StackPanel Grid.Column="0">
-            <TextBlock x:Name="NameTB" Text="Username"/>
+            <TextBlock x:Name="NameTB" TextWrapping="Wrap" Text="Username"/>
             <TextBlock x:Name="PasswordTB" Text="Password: "/>
             <TextBlock x:Name="LoginTB" Text="Login: "/>
+            <Button x:Name="BackBTN" Click="BackBTN_Click" Content="Back"/>
         </StackPanel>
         <WrapPanel Grid.Column="1">
             <ListBox x:Name="TLB" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
@@ -29,8 +30,8 @@
                     <DataTemplate>
                         <Border BorderBrush="#BDC3C7" BorderThickness="1" CornerRadius="8" Width="200" Margin="10" Padding="10" Background="White">
                             <StackPanel>
-                                <Image Source="{Binding SessionId}" Height="130" Stretch="Uniform" Margin="0,0,0,10"/>
-                                <TextBlock Text="{Binding SeatId}" FontWeight="Bold" FontSize="14" TextWrapping="Wrap" Height="40"/>
+                                <TextBlock Text="{Binding Id, StringFormat='Номер билета: {0}'}" Margin="0,0,0,10"/>
+                                <TextBlock Text="{Binding SeatId, StringFormat='ID сидушки: {0}'}" FontWeight="Bold" FontSize="14" TextWrapping="Wrap" Height="40"/>
                                 <TextBlock Text="{Binding PurchaseDate}" Margin="0,5"/>
                             </StackPanel>
                         </Border>
