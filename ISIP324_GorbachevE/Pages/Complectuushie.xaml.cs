@@ -15,14 +15,12 @@ using System.Windows.Shapes;
 
 namespace ISIP324_GorbachevE.Pages
 {
-    /// <summary>
-    /// Логика взаимодействия для Complectuushie.xaml
-    /// </summary>
     public partial class Complectuushie : Page
     {
         List<string> tcbr = new List<string>() { "CPU", "GPU", "Коксовыталкиватель", "Мама", "Корпус", "Источник питания", "Кулер", "Накопитель", "Всё подряд" };
         List<string> tcblb = new List<string>() { "CPULB", "GPULB", "RAMLB", "MotherboardLB", "CaseLB", "PowerSupplyLB", "ProcessorCoolerLB", "StorageDeviceLB", "BPLB" };
         List<int> sborka = new List<int>();
+
         public Complectuushie()
         {
             InitializeComponent();
@@ -37,7 +35,10 @@ namespace ISIP324_GorbachevE.Pages
             ProcessorCoolerLB.ItemsSource = Core.Context.processorcooler_.ToList();
             StorageDeviceLB.ItemsSource = Core.Context.storagedevice_.ToList();
             BPLB.ItemsSource = Core.Context.basepart_.ToList();
+
+            TypeCB.SelectedIndex = 8;
         }
+
         private void UpdateLists()
         {
             string targetName = (TypeCB.SelectedIndex >= 0 && TypeCB.SelectedIndex < tcblb.Count) ? tcblb[TypeCB.SelectedIndex] : string.Empty;
@@ -124,53 +125,149 @@ namespace ISIP324_GorbachevE.Pages
         {
             SearchTBX.Text = string.Empty;
             ManufacturerCB.SelectedIndex = -1;
-            TypeCB.SelectedIndex = -1;
-            UpdateLists();
-        }
-        private void TypeCB_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
+            TypeCB.SelectedIndex = 8;
             UpdateLists();
         }
 
-        private void ManufacturerCB_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            UpdateLists();
-        }
-
-        private void SearchBTN_Click(object sender, RoutedEventArgs e)
-        {
-            UpdateLists();
-        }
-
+        private void TypeCB_SelectionChanged(object sender, SelectionChangedEventArgs e) { UpdateLists(); }
+        private void ManufacturerCB_SelectionChanged(object sender, SelectionChangedEventArgs e) { UpdateLists(); }
+        private void SearchBTN_Click(object sender, RoutedEventArgs e) => UpdateLists();
 
         private void Add_Click(object sender, RoutedEventArgs e)
         {
             Button btn = sender as Button;
-            var part = btn.DataContext as basepart_;
-            if (part == null) return;
-            foreach (var chastichka in sborka)
-            {
-                basepart_ b = Core.Context.basepart_.FirstOrDefault(b => b.id == chastichka);
-                if (chastichka == part.id) { MessageBox.Show("Uje est eta hrenya debil", "MBox", MessageBoxButton.OK, MessageBoxImage.Error); return; }
-                if (b.chotakoe == part.chotakoe) { MessageBox.Show("Uje est takaya hrenya debil", "MBox", MessageBoxButton.OK, MessageBoxImage.Error); return; }
-                bool checkSovmOne = b.cpu_.socket_?.name == part.cpu_.socket_?.name || b.motherboard_.socket_.name == part.motherboard_.socket_.name || b.processorcooler_.fandimension_.name == part.processorcooler_.fandimension_.name;
-                if (checkSovmOne) { MessageBox.Show("Ne prohodit pervaya proverka", "MBox", MessageBoxButton.OK, MessageBoxImage.Error); return; }
+            if (btn?.Tag == null) return;
 
-                bool checkSovmTwo = b.motherboard_.formfactorid == part.case_.boardformfactorcase_.formfactorid;
-                if (checkSovmTwo) { MessageBox.Show("Ne prohodit vtoraya proverka", "MBox", MessageBoxButton.OK, MessageBoxImage.Error); return; }
-                
-                bool checkSovmThree = b.cpu_.socket_?.name == part.cpu_.socket_?.name || b.motherboard_.socket_.name == part.motherboard_.socket_.name || b.processorcooler_.fandimension_.name == part.processorcooler_.fandimension_.name;
-                if (checkSovmThree) { MessageBox.Show("Ne prohodit tretya proverka", "MBox", MessageBoxButton.OK, MessageBoxImage.Error); return; }
-                
-                bool checkSovmFour = b.cpu_.socket_?.name == part.cpu_.socket_?.name || b.motherboard_.socket_.name == part.motherboard_.socket_.name || b.processorcooler_.fandimension_.name == part.processorcooler_.fandimension_.name;
-                if (checkSovmFour) { MessageBox.Show("Ne prohodit 4 proverka", "MBox", MessageBoxButton.OK, MessageBoxImage.Error); return; }
+            int partId = Convert.ToInt32(btn.Tag);
+            basepart_ np = Core.Context.basepart_.FirstOrDefault(x => x.id == partId);
+            if (np == null) return;
+
+            var cp = Core.Context.basepart_.Where(x => sborka.Contains(x.id)).ToList();
+
+            if (sborka.Contains(np.id))
+            {
+                MessageBox.Show("Tebe ono vtoroi raz zachem?", "De", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
             }
-            sborka.Add(part.id);
+
+            if (np.parttypeid != 8 && cp.Any(x => x.parttypeid == np.parttypeid))
+            {
+                MessageBox.Show($"«{np.parttype_.name}» uje est. Dva tebe ne nado.", "Bil", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            // Проверка совместимости со всеми уже добавленными деталями
+            string error = CheckCompatibility(np, cp);
+            if (error != null)
+            {
+                MessageBox.Show(error, "INCOMPATIBLE!!!!!!", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+
+            sborka.Add(np.id);
             redrawSborka();
         }
+
+        private string CheckCompatibility(basepart_ newPart, List<basepart_> currentParts)
+        {
+            var cpu = newPart.cpu_ ?? currentParts.FirstOrDefault(x => x.cpu_ != null)?.cpu_;
+            var mb = newPart.motherboard_ ?? currentParts.FirstOrDefault(x => x.motherboard_ != null)?.motherboard_;
+            var cooler = newPart.processorcooler_ ?? currentParts.FirstOrDefault(x => x.processorcooler_ != null)?.processorcooler_;
+            var pcCase = newPart.case_ ?? currentParts.FirstOrDefault(x => x.case_ != null)?.case_;
+            var ram = newPart.ram_ ?? currentParts.FirstOrDefault(x => x.ram_ != null)?.ram_;
+            var gpu = newPart.gpu_ ?? currentParts.FirstOrDefault(x => x.gpu_ != null)?.gpu_;
+            var psu = newPart.powersupply_ ?? currentParts.FirstOrDefault(x => x.powersupply_ != null)?.powersupply_;
+
+            if (cpu != null && mb != null && cpu.socketid != mb.socketid)
+                return $"Processor socket ({cpu.socket_.name}) ne fits mama({mb.socket_.name})!";
+
+            if (cooler != null)
+            {
+                var coolerSocketIds = cooler.socketprocessorcooler_.Select(s => s.socketid).ToList();
+                if (cpu != null && !coolerSocketIds.Contains(cpu.socketid))
+                    return $"Culer ne podhodit k proc ({cpu.socket_.name})!";
+                if (mb != null && !coolerSocketIds.Contains(mb.socketid))
+                    return $"Culer ne podhodit k mame ({mb.socket_.name})!";
+            }
+
+            if (mb != null && pcCase != null)
+            {
+                var supportedFormFactors = pcCase.boardformfactorcase_.Select(f => f.formfactorid).ToList();
+                if (!supportedFormFactors.Contains(mb.formfactorid))
+                    return $"Mama v korpus ne pomestitsya ({mb.formfactor_.name})!";
+            }
+
+            if (mb != null && ram != null && mb.memorytypeid != ram.memorytypeid)
+                return $"RAM type ({ram.memorytype_.name}) ne podhodit k mame s tipom {mb.memorytype_.name}!";
+
+            if (psu != null && gpu != null && gpu.recommendpower.HasValue && psu.power < gpu.recommendpower.Value)
+                return $"PSU ({psu.power} Вт) ne potyanet viduhu (min {gpu.recommendpower.Value} Vatt)!";
+
+            return null;
+        }
+
+        private void Remove_Click(object sender, RoutedEventArgs e)
+        {
+            Button btn = sender as Button;
+            if (btn?.Tag == null) return;
+
+            int partId = Convert.ToInt32(btn.Tag);
+            sborka.Remove(partId);
+            redrawSborka();
+        }
+
         private void redrawSborka()
         {
-            ItogoLB.ItemsSource = Core.Context.basepart_.Where(b => sborka.Contains(b.id)).ToList();
+            var selectedParts = Core.Context.basepart_.Where(b => sborka.Contains(b.id)).ToList();
+            ItogoLB.ItemsSource = selectedParts;
+
+            decimal total = selectedParts.Sum(x => x.price);
+            Itog.Text = $"ИТОГО: {total:N0} ₽";
+        }
+
+        private void SaveSborkaBTN_Click(object sender, RoutedEventArgs e)
+        {
+            if (sborka.Count == 0)
+            {
+                MessageBox.Show("Nothing to save.", "Empty!", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            string assemblyName = AssemblyNameTBX.Text.Trim();
+            string authorName = AuthorTBX.Text.Trim();
+
+            if (string.IsNullOrWhiteSpace(assemblyName) || string.IsNullOrWhiteSpace(authorName))
+            {
+                MessageBox.Show("Ti kto? Chto za sborka?", "KtotoChtoto", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            var newAssembly = new assembly_
+            {
+                name = assemblyName,
+                author = authorName
+            };
+
+            Core.Context.assembly_.Add(newAssembly);
+            Core.Context.SaveChanges();
+
+            foreach (int partId in sborka)
+            {
+                Core.Context.partassembly_.Add(new partassembly_
+                {
+                    assemblyid = newAssembly.id,
+                    partid = partId
+                });
+            }
+
+            Core.Context.SaveChanges();
+
+            MessageBox.Show("Doog boj! Molodets!", "Fuuuuh srabotalo", MessageBoxButton.OK, MessageBoxImage.Information);
+
+            sborka.Clear();
+            AssemblyNameTBX.Text = string.Empty;
+            AuthorTBX.Text = string.Empty;
+            redrawSborka();
         }
     }
 }
