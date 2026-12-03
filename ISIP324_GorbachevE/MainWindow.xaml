@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:ISIP324_GorbachevE"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
+        Title="MainWindow" Height="600" Width="1400">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="100"/>
@@ -14,8 +14,8 @@
         <StackPanel Grid.Row="0" Grid.ColumnSpan="2" VerticalAlignment="Center">
             <TextBlock Text="Компутер собирай.ру"  Style="{StaticResource HTBlS}"/>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                <Button x:Name="Main" Content="Main" Style="{StaticResource BS}" Click="Main_Click"/>
-                <Button x:Name="Saved" Content="Saved Configs" Style="{StaticResource BS}" Click="Saved_Click"/>
+                <Button x:Name="Main" Content="Main" Click="Main_Click"/>
+                <Button x:Name="Saved" Content="Saved Configs" Click="Saved_Click"/>
             </StackPanel>
         </StackPanel>
         <Frame x:Name="Frame" Grid.Row="1" Source="Pages/Complectuushie.xaml" NavigationUIVisibility="Hidden"/>

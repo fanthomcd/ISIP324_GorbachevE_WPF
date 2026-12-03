@@ -7,14 +7,14 @@
         <Setter Property="Margin" Value="0,0,0,12"/>
         <Setter Property="TextAlignment" Value="Center"/>
     </Style>
-    <Style x:Key="BTBlS" TargetType="TextBlock">
+    <Style TargetType="TextBlock">
         <Setter Property="FontSize" Value="20"/>
         <Setter Property="Foreground" Value="Black"/>
         <Setter Property="Margin" Value="5"/>
         <Setter Property="TextAlignment" Value="Center"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
-    <Style x:Key="TBxS" TargetType="TextBox">
+    <Style TargetType="TextBox">
         <Setter Property="BorderThickness" Value="2"/>
         <Setter Property="BorderBrush" Value="BlueViolet"/>
         <Setter Property="Width" Value="150"/>
@@ -22,16 +22,22 @@
         <Setter Property="Margin" Value="10"/>
         <Setter Property="TextAlignment" Value="Center"/>
     </Style>
-    <Style x:Key="BS" TargetType="Button">
+    <Style TargetType="ComboBox">
         <Setter Property="BorderThickness" Value="2"/>
         <Setter Property="BorderBrush" Value="BlueViolet"/>
-        <Setter Property="MaxWidth" Value="150"/>
+        <Setter Property="Width" Value="150"/>
         <Setter Property="Padding" Value="4"/>
         <Setter Property="Margin" Value="10"/>
-        <Setter Property="Height" Value="33"/>
+    </Style>
+    <Style TargetType="Button">
+        <Setter Property="BorderThickness" Value="2"/>
+        <Setter Property="BorderBrush" Value="BlueViolet"/>
+        <Setter Property="MaxWidth" Value="150"/>
+        <Setter Property="Padding" Value="1"/>
+        <Setter Property="Margin" Value="10"/>
         <Setter Property="Cursor" Value="IBeam"/>
     </Style>
-    <Style x:Key="RBS" TargetType="RadioButton">
+    <Style TargetType="RadioButton">
         <Setter Property="BorderThickness" Value="2"/>
         <Setter Property="BorderBrush" Value="BlueViolet"/>
         <Setter Property="MaxWidth" Value="150"/>
@@ -39,7 +45,7 @@
         <Setter Property="Height" Value="33"/>
         <Setter Property="Cursor" Value="IBeam"/>
     </Style>
-    <Style x:Key="CBS" TargetType="CheckBox">
+    <Style TargetType="CheckBox">
         <Setter Property="BorderThickness" Value="2"/>
         <Setter Property="BorderBrush" Value="BlueViolet"/>
         <Setter Property="MaxWidth" Value="150"/>

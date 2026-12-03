@@ -8,6 +8,6 @@ namespace ISIP324_GorbachevE
 {
     internal class Core
     {
-        public PracticeElevenEntities Context = new PracticeElevenEntities();
+        public static PracticeElevenEntities Context = new PracticeElevenEntities();
     }
 }
