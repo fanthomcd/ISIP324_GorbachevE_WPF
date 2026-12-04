@@ -63,51 +63,31 @@
       <DependentUpon>App.xaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="LogicFiles\Enemies\Archmage.cs" />
+    <Compile Include="LogicFiles\Utils\Checker.cs" />
+    <Compile Include="LogicFiles\Enemies\Enemy.cs" />
+    <Compile Include="LogicFiles\Utils\EnemyFabric.cs" />
+    <Compile Include="LogicFiles\Utils\Entity.cs" />
+    <Compile Include="LogicFiles\Player\Equipment.cs" />
+    <Compile Include="LogicFiles\Game.cs" />
+    <Compile Include="LogicFiles\Enemies\Goblin.cs" />
+    <Compile Include="LogicFiles\Enemies\Gorlanov.cs" />
+    <Compile Include="LogicFiles\Enemies\Kovalskii.cs" />
+    <Compile Include="LogicFiles\Enemies\Mage.cs" />
+    <Compile Include="LogicFiles\Enemies\Pestov.cs" />
+    <Compile Include="LogicFiles\Player\Player.cs" />
+    <Compile Include="LogicFiles\Enemies\Skeleton.cs" />
+    <Compile Include="LogicFiles\Player\Weapon.cs" />
     <Compile Include="MainWindow.xaml.cs">
       <DependentUpon>MainWindow.xaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
-    <Page Include="Pages\Additional.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Pages\Credit.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Pages\Engine.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Pages\Form.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Pages\Total.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
     <Page Include="Styles\Styles.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Pages\Additional.xaml.cs">
-      <DependentUpon>Additional.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Pages\Credit.xaml.cs">
-      <DependentUpon>Credit.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Pages\Engine.xaml.cs">
-      <DependentUpon>Engine.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Pages\Form.xaml.cs">
-      <DependentUpon>Form.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Pages\Total.xaml.cs">
-      <DependentUpon>Total.xaml</DependentUpon>
-    </Compile>
     <Compile Include="Properties\AssemblyInfo.cs">
       <SubType>Code</SubType>
     </Compile>
@@ -133,6 +113,10 @@
   <ItemGroup>
     <None Include="App.config" />
   </ItemGroup>
-  <ItemGroup />
+  <ItemGroup>
+    <Folder Include="Images\" />
+    <Folder Include="Pages\" />
+    <Folder Include="Windows\" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
