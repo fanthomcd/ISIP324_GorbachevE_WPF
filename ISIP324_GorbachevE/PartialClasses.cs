@@ -6,6 +6,17 @@ using System.Threading.Tasks;
 
 namespace ISIP324_GorbachevE
 {
+    public partial class case_
+    {
+        public string SupportedFormFactors =>
+            string.Join(", ", boardformfactorcase_.Select(x => x.formfactor_.name));
+    }
+
+    public partial class processorcooler_
+    {
+        public string SupportedSockets =>
+            string.Join(", ", socketprocessorcooler_.Select(x => x.socket_.name));
+    }
     public partial class basepart_
     {
         public string Specs

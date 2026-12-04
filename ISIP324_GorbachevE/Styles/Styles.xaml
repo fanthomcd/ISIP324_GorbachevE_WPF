@@ -32,7 +32,7 @@
     <Style TargetType="Button">
         <Setter Property="BorderThickness" Value="2"/>
         <Setter Property="BorderBrush" Value="BlueViolet"/>
-        <Setter Property="MaxWidth" Value="150"/>
+        <Setter Property="MaxWidth" Value="200"/>
         <Setter Property="Padding" Value="1"/>
         <Setter Property="Margin" Value="10"/>
         <Setter Property="Cursor" Value="IBeam"/>

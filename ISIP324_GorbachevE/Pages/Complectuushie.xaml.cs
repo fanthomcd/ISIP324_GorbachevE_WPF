@@ -155,8 +155,6 @@ namespace ISIP324_GorbachevE.Pages
                 MessageBox.Show($"«{np.parttype_.name}» uje est. Dva tebe ne nado.", "Bil", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
-
-            // Проверка совместимости со всеми уже добавленными деталями
             string error = CheckCompatibility(np, cp);
             if (error != null)
             {

@@ -24,197 +24,212 @@
                     <Button x:Name="ClearBTN" Content="Clear" Click="ClearBTN_Click"/>
                 </StackPanel>
             </ScrollViewer>
-            <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
-                <StackPanel x:Name="SVLB">
-                    <ListBox x:Name="CPULB" Visibility="Collapsed">
-                        <ListBox.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <WrapPanel />
-                            </ItemsPanelTemplate>
-                        </ListBox.ItemsPanel>
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <StackPanel Width="250" Margin="5">
-                                    <Image Source="{Binding basepart_.image}" MaxHeight="150"/>
-                                    <TextBlock Text="{Binding basepart_.name}" TextWrapping="Wrap" FontWeight="Bold"/>
-                                    <TextBlock Text="{Binding numberofcores, StringFormat='Ядер: {0}'}"/>
-                                    <TextBlock Text="{Binding basecorefrequency, StringFormat='Базовая частота: {0} ГГц'}"/>
-                                    <TextBlock Text="{Binding maxcorefrequency, StringFormat='Макс. частота: {0} ГГц'}"/>
-                                    <TextBlock Text="{Binding thermalpower, StringFormat='TDP: {0} Вт'}"/>
-                                    <TextBlock Text="{Binding basepart_.price, StringFormat='Цена: {0:N0} ₽'}"/>
-                                    <Button Content="Add To Sborka" Click="Add_Click" Tag="{Binding basepart_.id}"/>
-                                </StackPanel>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel x:Name="SVLB">
+                <ListBox x:Name="CPULB" Visibility="Collapsed" ScrollViewer.CanContentScroll="False">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Width="250" Margin="5">
+                                <Image Source="{Binding basepart_.image}" MaxHeight="150"/>
+                                <TextBlock Text="{Binding basepart_.name}" TextWrapping="Wrap" FontWeight="Bold"/>
+                                <TextBlock Text="{Binding socket_.name, StringFormat='Сокет: {0}'}" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding numberofcores, StringFormat='Ядер: {0}'}"/>
+                                <TextBlock Text="{Binding basecorefrequency, StringFormat='Базовая частота: {0} ГГц'}"/>
+                                <TextBlock Text="{Binding maxcorefrequency, StringFormat='Макс. частота: {0} ГГц'}"/>
+                                <TextBlock Text="{Binding cachel3, StringFormat='Кэш L3: {0} МБ'}"/>
+                                <TextBlock Text="{Binding thermalpower, StringFormat='TDP: {0} Вт'}"/>
+                                <TextBlock Text="{Binding basepart_.price, StringFormat='Цена: {0:N0} ₽'}" FontWeight="SemiBold"/>
+                                <Button Content="Add To Sborka" Click="Add_Click" Tag="{Binding basepart_.id}"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
 
-                    <ListBox x:Name="GPULB" Visibility="Collapsed">
-                        <ListBox.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <WrapPanel />
-                            </ItemsPanelTemplate>
-                        </ListBox.ItemsPanel>
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <StackPanel Width="250" Margin="5">
-                                    <Image Source="{Binding basepart_.image}" MaxHeight="150"/>
-                                    <TextBlock Text="{Binding basepart_.name}" TextWrapping="Wrap" FontWeight="Bold"/>
-                                    <TextBlock Text="{Binding videomemory, StringFormat='Видеопамять: {0} ГБ'}"/>
-                                    <TextBlock Text="{Binding memorybus, StringFormat='Шина: {0} бит'}"/>
-                                    <TextBlock Text="{Binding chipfrequency, StringFormat='Частота чипа: {0} МГц'}"/>
-                                    <TextBlock Text="{Binding recommendpower, StringFormat='Рек. БП: {0} Вт'}"/>
-                                    <TextBlock Text="{Binding basepart_.price, StringFormat='Цена: {0:N0} ₽'}"/>
-                                    <Button Content="Add To Sborka" Click="Add_Click" Tag="{Binding basepart_.id}"/>
-                                </StackPanel>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
+                <ListBox x:Name="GPULB" Visibility="Collapsed" ScrollViewer.CanContentScroll="False">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Width="250" Margin="5">
+                                <Image Source="{Binding basepart_.image}" MaxHeight="150"/>
+                                <TextBlock Text="{Binding basepart_.name}" TextWrapping="Wrap" FontWeight="Bold"/>
+                                <TextBlock Text="{Binding gpuinterface_.name, StringFormat='Интерфейс: {0}'}"/>
+                                <TextBlock Text="{Binding videomemory, StringFormat='Видеопамять: {0} ГБ'}"/>
+                                <TextBlock Text="{Binding memorybus, StringFormat='Шина: {0} бит'}"/>
+                                <TextBlock Text="{Binding chipfrequency, StringFormat='Частота чипа: {0} МГц'}"/>
+                                <TextBlock Text="{Binding recommendpower, StringFormat='Рек. БП: {0} Вт'}" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding basepart_.price, StringFormat='Цена: {0:N0} ₽'}" FontWeight="SemiBold"/>
+                                <Button Content="Add To Sborka" Click="Add_Click" Tag="{Binding basepart_.id}"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
 
-                    <ListBox x:Name="RAMLB" Visibility="Collapsed">
-                        <ListBox.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <WrapPanel />
-                            </ItemsPanelTemplate>
-                        </ListBox.ItemsPanel>
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <StackPanel Width="250" Margin="5">
-                                    <Image Source="{Binding basepart_.image}" MaxHeight="150"/>
-                                    <TextBlock Text="{Binding basepart_.name}" TextWrapping="Wrap" FontWeight="Bold"/>
-                                    <TextBlock Text="{Binding capacity, StringFormat='Объём: {0} ГБ'}"/>
-                                    <TextBlock Text="{Binding count, StringFormat='Модулей: {0}'}"/>
-                                    <TextBlock Text="{Binding ghz, StringFormat='Частота: {0} МГц'}"/>
-                                    <TextBlock Text="{Binding timings, StringFormat='Тайминги: {0}'}"/>
-                                    <TextBlock Text="{Binding basepart_.price, StringFormat='Цена: {0:N0} ₽'}"/>
-                                    <Button Content="Add To Sborka" Click="Add_Click" Tag="{Binding basepart_.id}"/>
-                                </StackPanel>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
+                <ListBox x:Name="RAMLB" Visibility="Collapsed" ScrollViewer.CanContentScroll="False">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Width="250" Margin="5">
+                                <Image Source="{Binding basepart_.image}" MaxHeight="150"/>
+                                <TextBlock Text="{Binding basepart_.name}" TextWrapping="Wrap" FontWeight="Bold"/>
+                                <TextBlock Text="{Binding memorytype_.name, StringFormat='Тип памяти: {0}'}" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding capacity, StringFormat='Объём: {0} ГБ'}"/>
+                                <TextBlock Text="{Binding count, StringFormat='Модулей: {0}'}"/>
+                                <TextBlock Text="{Binding ghz, StringFormat='Частота: {0} МГц'}"/>
+                                <TextBlock Text="{Binding timings, StringFormat='Тайминги: {0}'}"/>
+                                <TextBlock Text="{Binding basepart_.price, StringFormat='Цена: {0:N0} ₽'}" FontWeight="SemiBold"/>
+                                <Button Content="Add To Sborka" Click="Add_Click" Tag="{Binding basepart_.id}"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
 
-                    <ListBox x:Name="MotherboardLB" Visibility="Collapsed">
-                        <ListBox.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <WrapPanel />
-                            </ItemsPanelTemplate>
-                        </ListBox.ItemsPanel>
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <StackPanel Width="250" Margin="5">
-                                    <Image Source="{Binding basepart_.image}" MaxHeight="150"/>
-                                    <TextBlock Text="{Binding basepart_.name}" TextWrapping="Wrap" FontWeight="Bold"/>
-                                    <TextBlock Text="{Binding memoryslots, StringFormat='Слотов ОЗУ: {0}'}"/>
-                                    <TextBlock Text="{Binding pcislots, StringFormat='Слотов PCI: {0}'}"/>
-                                    <TextBlock Text="{Binding sataports, StringFormat='Портов SATA: {0}'}"/>
-                                    <TextBlock Text="{Binding usbports, StringFormat='Портов USB: {0}'}"/>
-                                    <TextBlock Text="{Binding basepart_.price, StringFormat='Цена: {0:N0} ₽'}"/>
-                                    <Button Content="Add To Sborka" Click="Add_Click" Tag="{Binding basepart_.id}"/>
-                                </StackPanel>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
+                <ListBox x:Name="MotherboardLB" Visibility="Collapsed" ScrollViewer.CanContentScroll="False">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Width="250" Margin="5">
+                                <Image Source="{Binding basepart_.image}" MaxHeight="150"/>
+                                <TextBlock Text="{Binding basepart_.name}" TextWrapping="Wrap" FontWeight="Bold"/>
+                                <TextBlock Text="{Binding socket_.name, StringFormat='Сокет: {0}'}" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding formfactor_.name, StringFormat='Форм-фактор: {0}'}" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding memorytype_.name, StringFormat='Тип ОЗУ: {0}'}" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding memoryslots, StringFormat='Слотов ОЗУ: {0}'}"/>
+                                <TextBlock Text="{Binding pcislots, StringFormat='Слотов PCI: {0}'}"/>
+                                <TextBlock Text="{Binding sataports, StringFormat='Портов SATA: {0}'}"/>
+                                <TextBlock Text="{Binding usbports, StringFormat='Портов USB: {0}'}"/>
+                                <TextBlock Text="{Binding basepart_.price, StringFormat='Цена: {0:N0} ₽'}" FontWeight="SemiBold"/>
+                                <Button Content="Add To Sborka" Click="Add_Click" Tag="{Binding basepart_.id}"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
 
-                    <ListBox x:Name="CaseLB" Visibility="Collapsed">
-                        <ListBox.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <WrapPanel />
-                            </ItemsPanelTemplate>
-                        </ListBox.ItemsPanel>
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <StackPanel Width="250" Margin="5">
-                                    <Image Source="{Binding basepart_.image}" MaxHeight="150"/>
-                                    <TextBlock Text="{Binding basepart_.name}" TextWrapping="Wrap" FontWeight="Bold"/>
-                                    <TextBlock Text="{Binding expansionslots, StringFormat='Слотов расширения: {0}'}"/>
-                                    <TextBlock Text="{Binding fans, StringFormat='Вентиляторов: {0}'}"/>
-                                    <TextBlock Text="{Binding basepart_.price, StringFormat='Цена: {0:N0} ₽'}"/>
-                                    <Button Content="Add To Sborka" Click="Add_Click" Tag="{Binding basepart_.id}"/>
-                                </StackPanel>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
+                <ListBox x:Name="CaseLB" Visibility="Collapsed" ScrollViewer.CanContentScroll="False">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Width="250" Margin="5">
+                                <Image Source="{Binding basepart_.image}" MaxHeight="150"/>
+                                <TextBlock Text="{Binding basepart_.name}" TextWrapping="Wrap" FontWeight="Bold"/>
+                                <TextBlock Text="{Binding casesize_.name, StringFormat='Типоразмер: {0}'}"/>
+                                <TextBlock Text="{Binding SupportedFormFactors, StringFormat='Платы: {0}'}" TextWrapping="Wrap" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding expansionslots, StringFormat='Слотов расширения: {0}'}"/>
+                                <TextBlock Text="{Binding fans, StringFormat='Вентиляторов: {0}'}"/>
+                                <TextBlock Text="{Binding basepart_.price, StringFormat='Цена: {0:N0} ₽'}" FontWeight="SemiBold"/>
+                                <Button Content="Add To Sborka" Click="Add_Click" Tag="{Binding basepart_.id}"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
 
-                    <ListBox x:Name="PowerSupplyLB" Visibility="Collapsed">
-                        <ListBox.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <WrapPanel />
-                            </ItemsPanelTemplate>
-                        </ListBox.ItemsPanel>
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <StackPanel Width="250" Margin="5">
-                                    <Image Source="{Binding basepart_.image}" MaxHeight="150"/>
-                                    <TextBlock Text="{Binding basepart_.name}" TextWrapping="Wrap" FontWeight="Bold"/>
-                                    <TextBlock Text="{Binding power, StringFormat='Мощность: {0} Вт'}"/>
-                                    <TextBlock Text="{Binding basepart_.price, StringFormat='Цена: {0:N0} ₽'}"/>
-                                    <Button Content="Add To Sborka" Click="Add_Click" Tag="{Binding basepart_.id}"/>
-                                </StackPanel>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
+                <ListBox x:Name="PowerSupplyLB" Visibility="Collapsed" ScrollViewer.CanContentScroll="False">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Width="250" Margin="5">
+                                <Image Source="{Binding basepart_.image}" MaxHeight="150"/>
+                                <TextBlock Text="{Binding basepart_.name}" TextWrapping="Wrap" FontWeight="Bold"/>
+                                <TextBlock Text="{Binding power, StringFormat='Мощность: {0} Вт'}" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding certificate_.name, StringFormat='Сертификат: {0}'}"/>
+                                <TextBlock Text="{Binding fandimension_.name, StringFormat='Вентилятор: {0}'}"/>
+                                <TextBlock Text="{Binding basepart_.price, StringFormat='Цена: {0:N0} ₽'}" FontWeight="SemiBold"/>
+                                <Button Content="Add To Sborka" Click="Add_Click" Tag="{Binding basepart_.id}"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
 
-                    <ListBox x:Name="ProcessorCoolerLB" Visibility="Collapsed">
-                        <ListBox.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <WrapPanel />
-                            </ItemsPanelTemplate>
-                        </ListBox.ItemsPanel>
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <StackPanel Width="250" Margin="5">
-                                    <Image Source="{Binding basepart_.image}" MaxHeight="150"/>
-                                    <TextBlock Text="{Binding basepart_.name}" TextWrapping="Wrap" FontWeight="Bold"/>
-                                    <TextBlock Text="{Binding heatpipes, StringFormat='Тепловых трубок: {0}'}"/>
-                                    <TextBlock Text="{Binding noiselevel, StringFormat='Уровень шума: {0} дБ'}"/>
-                                    <TextBlock Text="{Binding basepart_.price, StringFormat='Цена: {0:N0} ₽'}"/>
-                                    <Button Content="Add To Sborka" Click="Add_Click" Tag="{Binding basepart_.id}"/>
-                                </StackPanel>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
+                <ListBox x:Name="ProcessorCoolerLB" Visibility="Collapsed" ScrollViewer.CanContentScroll="False">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Width="250" Margin="5">
+                                <Image Source="{Binding basepart_.image}" MaxHeight="150"/>
+                                <TextBlock Text="{Binding basepart_.name}" TextWrapping="Wrap" FontWeight="Bold"/>
+                                <TextBlock Text="{Binding SupportedSockets, StringFormat='Сокеты: {0}'}" TextWrapping="Wrap" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding fandimension_.name, StringFormat='Вентилятор: {0}'}"/>
+                                <TextBlock Text="{Binding heatpipes, StringFormat='Тепловых трубок: {0}'}"/>
+                                <TextBlock Text="{Binding noiselevel, StringFormat='Уровень шума: {0} дБ'}"/>
+                                <TextBlock Text="{Binding basepart_.price, StringFormat='Цена: {0:N0} ₽'}" FontWeight="SemiBold"/>
+                                <Button Content="Add To Sborka" Click="Add_Click" Tag="{Binding basepart_.id}"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
 
-                    <ListBox x:Name="StorageDeviceLB" Visibility="Collapsed">
-                        <ListBox.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <WrapPanel />
-                            </ItemsPanelTemplate>
-                        </ListBox.ItemsPanel>
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <StackPanel Width="250" Margin="5">
-                                    <Image Source="{Binding basepart_.image}" MaxHeight="150"/>
-                                    <TextBlock Text="{Binding basepart_.name}" TextWrapping="Wrap" FontWeight="Bold"/>
-                                    <TextBlock Text="{Binding capacity, StringFormat='Объём: {0} ГБ'}"/>
-                                    <TextBlock Text="{Binding basepart_.price, StringFormat='Цена: {0:N0} ₽'}"/>
-                                    <Button Content="Add To Sborka" Click="Add_Click" Tag="{Binding basepart_.id}"/>
-                                </StackPanel>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
-                    <ListBox x:Name="BPLB" Visibility="Collapsed" >
-                        <ListBox.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <WrapPanel />
-                            </ItemsPanelTemplate>
-                        </ListBox.ItemsPanel>
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <StackPanel Width="250" Margin="5">
-                                    <Image Source="{Binding image}" MaxHeight="150"/>
-                                    <TextBlock Text="{Binding name}" TextWrapping="Wrap" FontWeight="Bold"/>
-                                    <TextBlock Text="{Binding manufacturer_.name, StringFormat='Производитель: {0}'}"/>
-                                    <TextBlock Text="{Binding parttype_.name, StringFormat='Что это.. {0}'}"/>
-                                <TextBlock Text="{Binding price, StringFormat='Цена: {0:N0} ₽'}"/>
+                <ListBox x:Name="StorageDeviceLB" Visibility="Collapsed" ScrollViewer.CanContentScroll="False">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Width="250" Margin="5">
+                                <Image Source="{Binding basepart_.image}" MaxHeight="150"/>
+                                <TextBlock Text="{Binding basepart_.name}" TextWrapping="Wrap" FontWeight="Bold"/>
+                                <TextBlock Text="{Binding storagedevicetype_.name, StringFormat='Тип: {0}'}" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding storagedeviceinterface_.name, StringFormat='Интерфейс: {0}'}"/>
+                                <TextBlock Text="{Binding capacity, StringFormat='Объём: {0} ГБ'}"/>
+                                <TextBlock Text="{Binding basepart_.price, StringFormat='Цена: {0:N0} ₽'}" FontWeight="SemiBold"/>
+                                <Button Content="Add To Sborka" Click="Add_Click" Tag="{Binding basepart_.id}"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <ListBox x:Name="BPLB" Visibility="Collapsed" ScrollViewer.CanContentScroll="False">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Width="250" Margin="5">
+                                <Image Source="{Binding image}" MaxHeight="150"/>
+                                <TextBlock Text="{Binding name}" TextWrapping="Wrap" FontWeight="Bold"/>
+                                <TextBlock Text="{Binding manufacturer_.name, StringFormat='Производитель: {0}'}"/>
+                                <TextBlock Text="{Binding parttype_.name, StringFormat='Тип: {0}'}"/>
+                                <TextBlock Text="{Binding Specs}" TextWrapping="Wrap" FontSize="16"/>
+                                <TextBlock Text="{Binding price, StringFormat='Цена: {0:N0} ₽'}" FontWeight="SemiBold"/>
                                 <Button Content="Add To Sborka" Click="Add_Click" Tag="{Binding id}"/>
                             </StackPanel>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
-                </StackPanel>
-            </ScrollViewer>
-
-
-        <!-- Замени весь блок <StackPanel Grid.Column="2" ...> на этот Grid: -->
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </StackPanel>
+        </ScrollViewer>
+            
         <Grid Grid.Column="2" Margin="5">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
@@ -227,15 +242,13 @@
             <ListBox x:Name="ItogoLB" Grid.Row="1" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                 <ListBox.ItemTemplate>
                     <DataTemplate>
-                        <Border BorderBrush="Gray" BorderThickness="0,0,0,1" Padding="5">
-                            <StackPanel>
-                                <TextBlock Text="{Binding parttype_.name}" FontSize="11" Foreground="Gray"/>
-                                <TextBlock Text="{Binding name}" TextWrapping="Wrap" FontWeight="Bold"/>
-                                <TextBlock Text="{Binding Specs}" TextWrapping="Wrap" FontSize="11"/>
-                                <TextBlock Text="{Binding price, StringFormat='Цена: {0:N0} ₽'}" FontWeight="SemiBold" Margin="0,2,0,4"/>
-                                <Button Content="Убрать" Click="Remove_Click" Tag="{Binding id}" HorizontalAlignment="Left" Padding="8,2"/>
-                            </StackPanel>
-                        </Border>
+                        <StackPanel>
+                            <TextBlock Text="{Binding parttype_.name}" FontSize="11" Foreground="Gray"/>
+                            <TextBlock Text="{Binding name}" TextWrapping="Wrap" FontWeight="Bold"/>
+                            <TextBlock Text="{Binding Specs}" TextWrapping="Wrap" FontSize="11"/>
+                            <TextBlock Text="{Binding price, StringFormat='Цена: {0:N0} ₽'}" FontWeight="SemiBold" Margin="0,2,0,4"/>
+                            <Button Content="Убрать" Click="Remove_Click" Tag="{Binding id}" HorizontalAlignment="Left" Padding="8,2"/>
+                        </StackPanel>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
