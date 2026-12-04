@@ -23,6 +23,12 @@ namespace ISIP324_GorbachevE.Pages
         public SavedConfigs()
         {
             InitializeComponent();
+            LoadConfigs();
+        }
+
+        public void LoadConfigs()
+        {
+            ConfigsLB.ItemsSource = Core.Context.assembly_.ToList();
         }
     }
 }

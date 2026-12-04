@@ -5,10 +5,77 @@
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:local="clr-namespace:ISIP324_GorbachevE.Pages"
       mc:Ignorable="d" 
-      d:DesignHeight="450" d:DesignWidth="800"
+      d:DesignHeight="450" d:DesignWidth="1000"
       Title="SavedConfigs">
 
-    <Grid>
-        
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Text="Сохранённые сборки" Style="{StaticResource HTBlS}" Margin="0,0,0,10"/>
+
+        <ListBox x:Name="ConfigsLB" Grid.Row="1" 
+                 HorizontalContentAlignment="Stretch" 
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 ScrollViewer.CanContentScroll="False">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Шапка карточки на обычном Grid -->
+                            <Grid Grid.Row="0" Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                    <TextBlock Text="{Binding name}" FontSize="16" FontWeight="Bold" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{Binding AuthorText}" FontSize="12" Foreground="Gray"/>
+                                </StackPanel>
+
+                                <TextBlock Grid.Column="1" 
+                                           Text="{Binding TotalPrice, StringFormat='Итого: {0:N0} ₽'}" 
+                                           FontSize="16" FontWeight="Bold" VerticalAlignment="Center"/>
+                            </Grid>
+
+                            <!-- Список комплектующих в сборке -->
+                            <ItemsControl Grid.Row="1" ItemsSource="{Binding PartsList}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,2">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                                <TextBlock TextWrapping="Wrap">
+                                                    <Run Text="{Binding parttype_.name}" FontWeight="Bold"/>
+                                                    <Run Text=" — "/>
+                                                    <Run Text="{Binding name}"/>
+                                                </TextBlock>
+                                                <TextBlock Text="{Binding Specs}" FontSize="11" Foreground="DimGray" TextWrapping="Wrap"/>
+                                            </StackPanel>
+
+                                            <TextBlock Grid.Column="1" 
+                                                       Text="{Binding price, StringFormat='{}{0:N0} ₽'}" 
+                                                       FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
     </Grid>
 </Page>

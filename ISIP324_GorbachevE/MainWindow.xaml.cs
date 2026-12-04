@@ -38,6 +38,7 @@ namespace ISIP324_GorbachevE
 
         private void Saved_Click(object sender, RoutedEventArgs e)
         {
+            sc.LoadConfigs();
             Frame.Navigate(sc);
         }
     }
