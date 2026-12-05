@@ -55,7 +55,7 @@
                 </StackPanel>
             </Grid>
             <ScrollViewer Grid.Column="1">
-                <TextBlock x:Name="Logi" Text="Starting game..." VerticalAlignment="Bottom"/>
+                <TextBlock x:Name="Logi" Text="{Binding StatusText}" TextWrapping="Wrap" VerticalAlignment="Bottom"/>
             </ScrollViewer>
         </Grid>
     </Grid>

@@ -14,7 +14,7 @@
             <RowDefinition Height="auto"/>
         </Grid.RowDefinitions>
         <WrapPanel Grid.Row="0">
-            <ListBox x:Name="EnemiesB" ScrollViewer.CanContentScroll="False">
+            <ListBox x:Name="EnemiesB">
                 <ListBox.ItemsPanel>
                     <ItemsPanelTemplate>
                         <WrapPanel />
@@ -32,8 +32,8 @@
             </ListBox>
         </WrapPanel>
         <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center">
-            <Button Content="Attack" x:Name="Attack" Click="Attack_Click"/>
-            <Button Content="Defense" x:Name="Defense" Click="Defence_Click"/>
+            <Button Content="AttackBTN" x:Name="Attack" Click="Attack_Click"/>
+            <Button Content="DefenseBTN" x:Name="Defense" Click="Defence_Click"/>
         </StackPanel>
     </Grid>
 </Page>

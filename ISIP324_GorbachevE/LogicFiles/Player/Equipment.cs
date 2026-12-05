@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace ISIP324_GorbachevE.LogicFiles
 {
-    internal class Equipment
+    public class Equipment
     {
         public string name;
         public decimal armorPercent;

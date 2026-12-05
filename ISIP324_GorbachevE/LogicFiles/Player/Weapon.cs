@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace ISIP324_GorbachevE.LogicFiles
 {
-    internal class Weapon
+    public class Weapon
     {
         public string name;
         public decimal damage;
