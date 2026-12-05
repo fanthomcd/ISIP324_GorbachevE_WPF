@@ -14,6 +14,7 @@ namespace ISIP324_GorbachevE.LogicFiles
             damage *= 1.3m;
             armorPercent *= 1.4m;
             name = "Ковальский";
+            imagePath = "Images/kovalskii.jpg";
         }
     }
 }

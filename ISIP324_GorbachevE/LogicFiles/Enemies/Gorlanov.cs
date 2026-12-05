@@ -15,6 +15,7 @@ namespace ISIP324_GorbachevE.LogicFiles
             armorPercent *= 1.2m;
             critChance += 0.1m;
             name = "ВВГ";
+            imagePath = "Images/vvg.jpg";
         }
     }
 }

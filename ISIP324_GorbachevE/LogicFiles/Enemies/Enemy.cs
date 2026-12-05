@@ -11,9 +11,10 @@ namespace ISIP324_GorbachevE.LogicFiles
         public decimal freezeChance;
         public string name;
         public bool ignoreArmour;
+        public string imagePath;
         public Enemy(decimal h, decimal d, decimal ap, decimal cc, string n, bool ia, decimal fc = -1) : base(h, d, ap, cc)
         {
-            name = n; ignoreArmour = ia; freezeChance = fc;
+            name = n; ignoreArmour = ia; freezeChance = fc; 
         }
         public override void Attack(Entity kogo, Random rand)
         {

@@ -15,6 +15,7 @@ namespace ISIP324_GorbachevE.LogicFiles
             armorPercent *= 1.1m;
             name = "Архимаг C++";
             freezeChance += 0.1m;
+            imagePath = "Images/archmageSharp.jpg";
         }
     }
 }

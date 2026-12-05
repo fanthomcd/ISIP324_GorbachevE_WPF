@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace ISIP324_GorbachevE.LogicFiles
 {
-    internal class Player
+    static class Player
     {
         private Player(decimal h, decimal d, decimal ap, decimal cc) : base(h, d, ap, cc)
         {

@@ -5,20 +5,8 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:ISIP324_GorbachevE"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
+        Title="MainWindow" Height="700" Width="1000">
     <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="60"/>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="60"/>
-        </Grid.RowDefinitions>
-        <TextBlock Text="Машину выбирай.ру" Grid.Row="0" VerticalAlignment="Center" Style="{StaticResource HTBlS}"/>
-        <Frame x:Name="Frame" Grid.Row="1" Source="Pages/Engine.xaml" NavigationUIVisibility="Hidden"/>
-        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center">
-            <TextBlock x:Name="Progress" Text="1/5" Style="{StaticResource HTBlS}"/>
-            <ProgressBar x:Name="ProgressBar" Minimum="0" Maximum="5" Value="1" Background="Black" Foreground="Aqua" Width="500" Height="33" Margin="5 5 30 5"/>
-            <Button x:Name="Back" Content="Back" Click="Back_Click" Style="{StaticResource BS}"/>
-            <Button x:Name="Forward" Content="Forward" Click="Forward_Click" Style="{StaticResource BS}"/>
-        </StackPanel>
+        <Frame x:Name="MainFrame" Source="Pages/StartPage.xaml" NavigationUIVisibility="Hidden"></Frame>
     </Grid>
 </Window>

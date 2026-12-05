@@ -15,6 +15,7 @@ namespace ISIP324_GorbachevE.LogicFiles
             armorPercent *= 0.6m;
             freezeChance += 0.15m;
             name = "Пестов С--";
+            imagePath = "Images/archmageMinus.jpg";
         }
     }
 }
