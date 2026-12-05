@@ -29,5 +29,10 @@ namespace ISIP324_GorbachevE.Pages
         {
 
         }
+
+        private void ThrowBTN_Click(object sender, RoutedEventArgs e)
+        {
+
+        }
     }
 }

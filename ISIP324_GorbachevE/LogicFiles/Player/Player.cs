@@ -6,15 +6,13 @@ using System.Threading.Tasks;
 
 namespace ISIP324_GorbachevE.LogicFiles
 {
-    static class Player
+    static class Player : Entity
     {
         private Player(decimal h, decimal d, decimal ap, decimal cc) : base(h, d, ap, cc)
         {
             this.EquipWeapon(new Weapon("Плевок", 20, 0.01m));
             this.EquipEquipment(new Equipment("Голый", 0.5m, 1m));
         }
-        private static Player _instance = new Player(100, 0, 0, 0);
-        public static Player GetInstance() { return _instance; }
         public Weapon weapon;
         public Equipment equip;
         public override void Attack(Entity kogo, Random rand)

@@ -8,22 +8,32 @@
       d:DesignHeight="450" d:DesignWidth="800"
       Title="BattlePage">
 
-    <WrapPanel>
-        <ListBox x:Name="EnemiesB" ScrollViewer.CanContentScroll="False">
-            <ListBox.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <WrapPanel />
-                </ItemsPanelTemplate>
-            </ListBox.ItemsPanel>
-            <ListBox.ItemTemplate>
-                <DataTemplate>
-                    <StackPanel Width="250" Margin="5">
-                        <ProgressBar Value="{Binding currentHP}" Maximum="{Binding maxHP}"/>
-                        <Image Source="{Binding image}" MaxHeight="150"/>
-                        <TextBlock Text="{Binding name}" FontWeight="Bold"/>
-                    </StackPanel>
-                </DataTemplate>
-            </ListBox.ItemTemplate>
-        </ListBox>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="auto"/>
+        </Grid.RowDefinitions>
+        <WrapPanel Grid.Row="0">
+            <ListBox x:Name="EnemiesB" ScrollViewer.CanContentScroll="False">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel />
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Width="250" Margin="5">
+                            <ProgressBar Value="{Binding currentHP}" Maximum="{Binding maxHP}"/>
+                            <Image Source="{Binding image}" MaxHeight="150"/>
+                            <TextBlock Text="{Binding name}" FontWeight="Bold"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
         </WrapPanel>
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center">
+            <Button Content="Attack" x:Name="Attack" Click="Attack_Click"/>
+            <Button Content="Defense" x:Name="Defense" Click="Defence_Click"/>
+        </StackPanel>
+    </Grid>
 </Page>

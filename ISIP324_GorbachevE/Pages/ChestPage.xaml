@@ -19,7 +19,7 @@
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
             <Button x:Name="TakeBTN" MaxWidth="350" Height="45" Click="TakeBTN_Click" Content="Взять на вооружение" Grid.Column="0"/>
-            <Button x:Name="ThrowBTN" MaxWidth="350" Height="45" Click="TakeBTN_Click" Content="Скажем дружно: 'нафиг нужно'" Grid.Column="1"/>
+            <Button x:Name="ThrowBTN" MaxWidth="350" Height="45" Click="ThrowBTN_Click" Content="Скажем дружно: 'нафиг нужно'" Grid.Column="1"/>
         </Grid>
     </StackPanel>
 </Page>

@@ -24,5 +24,15 @@ namespace ISIP324_GorbachevE.Pages
         {
             InitializeComponent();
         }
+
+        private void Attack_Click(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private void Defence_Click(object sender, RoutedEventArgs e)
+        {
+
+        }
     }
 }

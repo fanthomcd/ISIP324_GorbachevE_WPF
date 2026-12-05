@@ -24,7 +24,7 @@
             <TextBlock x:Name="FloorTB" Grid.Column="0" Text="Этаж №"/>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Grid.Column="1">
                 <TextBlock Text="HP: 100/100"/>
-                <ProgressBar x:Name="HealthPB" Maximum="100" Margin="20, 10" Width="300"></ProgressBar>
+                <ProgressBar x:Name="HealthPB" Maximum="100" Margin="20, 10" Width="225"></ProgressBar>
             </StackPanel>
         </Grid>
         <Frame x:Name="Frame" Grid.Row="2" Source="Pages/BattlePage.xaml" NavigationUIVisibility="Hidden"/>

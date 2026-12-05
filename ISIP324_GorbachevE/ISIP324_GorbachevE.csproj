@@ -78,6 +78,8 @@
     <Compile Include="LogicFiles\Player\Player.cs" />
     <Compile Include="LogicFiles\Enemies\Skeleton.cs" />
     <Compile Include="LogicFiles\Player\Weapon.cs" />
+    <Compile Include="LogicFiles\Utils\Logger.cs" />
+    <Compile Include="LogicFiles\Utils\Notifier.cs" />
     <Compile Include="MainWindow.xaml.cs">
       <DependentUpon>MainWindow.xaml</DependentUpon>
       <SubType>Code</SubType>

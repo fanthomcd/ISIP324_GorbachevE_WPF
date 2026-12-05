@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace ISIP324_GorbachevE.LogicFiles
 {
-    public abstract class Entity
+    public abstract class Entity : Notifier
     {
         public decimal maxHealth;
         public decimal health;
