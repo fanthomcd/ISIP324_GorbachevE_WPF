@@ -68,7 +68,6 @@
     <Compile Include="LogicFiles\Utils\EnemyFabric.cs" />
     <Compile Include="LogicFiles\Utils\Entity.cs" />
     <Compile Include="LogicFiles\Player\Equipment.cs" />
-    <Compile Include="LogicFiles\Game.cs" />
     <Compile Include="LogicFiles\Enemies\Goblin.cs" />
     <Compile Include="LogicFiles\Enemies\Gorlanov.cs" />
     <Compile Include="LogicFiles\Enemies\Kovalskii.cs" />

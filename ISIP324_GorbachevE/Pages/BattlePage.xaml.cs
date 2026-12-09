@@ -104,11 +104,10 @@ namespace ISIP324_GorbachevE.Pages
                 Logger.Log("Подморозили вас конечно! Пропуск хода.");
                 player.isFrosen = false;
                 player.isDefencing = false;
-                EnemiesTurn(); // Враги бьют снова
+                EnemiesTurn(); 
                 return;
             }
 
-            // Возвращаем управление игроку
             SetButtonsEnabled(true);
         }
 

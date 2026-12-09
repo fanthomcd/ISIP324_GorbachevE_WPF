@@ -27,7 +27,7 @@ namespace ISIP324_GorbachevE.Pages
 
         private void Start_Click(object sender, RoutedEventArgs e)
         {
-
+            NavigationService.Navigate(new GamePage());
         }
     }
 }

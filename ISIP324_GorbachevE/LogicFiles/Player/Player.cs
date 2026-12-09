@@ -1,4 +1,5 @@
-﻿using System;
+﻿using ISIP324_GorbachevE.LogicFiles.Utils;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -23,9 +24,9 @@ namespace ISIP324_GorbachevE.LogicFiles
             {
                 decimal dmg = damage * (1 - kogo.armorPercent);
                 kogo.health -= dmg;
-                Console.WriteLine($"И наносит {dmg} дамага!");
+                Logger.Log($"И наносит {dmg} дамага!");
             }
-            else { Console.WriteLine("Ты промахнулся дебил ха-ха"); }
+            else { Logger.Log("Ты промахнулся дебил ха-ха"); }
         }
         public void Defense()
         {
@@ -34,41 +35,23 @@ namespace ISIP324_GorbachevE.LogicFiles
         public void Heal()
         {
             health = maxHealth;
-            Console.WriteLine("Напились зелья. Снова максхп.");
+            Logger.Log("Напились зелья. Снова максхп.");
         }
 
         public bool EquipWeapon(Weapon we)
         {
-            if (this.weapon != null)
-            {
-                Console.WriteLine($"Новое оружие: {we.name}, его урон: {we.damage}, крит.шанс: {we.critChance}.");
-                Console.WriteLine($"Текущее оружие: {weapon.name}, его урон: {weapon.damage}, крит.шанс: {weapon.critChance}.");
-                uint action = Checker.check("Equip? 0/1  ");
-                if (action == 1)
-                {
-                    this.weapon = we;
-                    this.damage = we.damage;
-                    this.critChance = we.critChance;
-                    Console.WriteLine($"Equipped {weapon.name}!");
-                    return true;
-                }
-                else
-                {
-                    Console.WriteLine("Не надел. Ну и ладно.");
-                    return false;
-                }
-            }
-            else
-            {
-                this.weapon = we;
-                this.damage = we.damage;
-                this.critChance = we.critChance;
-                return true;
-            }
+             this.weapon = we;
+             this.damage = we.damage;
+             this.critChance = we.critChance;
+             Logger.Log($"Equipped {we.name}!");
+             return true;
         }
-        public bool EquipEquipment(Equipment eq)
+        public void EquipEquipment(Equipment eq)
         {
-            
+            this.equip = eq;
+            this.armorAbsolute = eq.armorAbsolute;
+            this.armorPercent = eq.armorPercent;
+            Logger.Log($"Equipped {eq.name}!");
         }
     }
 }
