@@ -17,23 +17,22 @@ using System.Windows.Shapes;
 
 namespace ISIP324_GorbachevE.Pages
 {
-    /// <summary>
-    /// Логика взаимодействия для BattlePage.xaml
-    /// </summary>
     public partial class BattlePage : Page
     {
         int steps;
         Player player;
         Random random;
-        List<Enemy> enemies = new List<Enemy>(); 
+        GamePage gamePage;
+        List<Enemy> enemies = new List<Enemy>();
 
-        public BattlePage(int ts, Player pl, Random rd)
+        public BattlePage(int ts, Player pl, Random rd, GamePage gp)
         {
             steps = ts;
             player = pl;
             random = rd;
+            gamePage = gp;
             InitializeComponent();
-            StartBattle(); 
+            StartBattle();
         }
 
         private void StartBattle()
@@ -59,14 +58,13 @@ namespace ISIP324_GorbachevE.Pages
 
             player.Attack(target, random);
             EnemiesB.Items.Refresh();
-
             EndPlayerTurn();
         }
-
 
         private void Defence_Click(object sender, RoutedEventArgs e)
         {
             player.Defense();
+            Logger.Log("Вы встали в защиту!");
             EndPlayerTurn();
         }
 
@@ -75,14 +73,14 @@ namespace ISIP324_GorbachevE.Pages
             if (!AnyEnemyAlive())
             {
                 Logger.Log("Победа! Все враги повержены.");
-                SetButtonsEnabled(false);
+                gamePage.NextStep();
                 return;
             }
 
             EnemiesTurn();
         }
 
-        private void EnemiesTurn()
+        private async void EnemiesTurn()
         {
             SetButtonsEnabled(false);
             foreach (Enemy e in enemies)
@@ -91,20 +89,24 @@ namespace ISIP324_GorbachevE.Pages
                 {
                     Logger.Log($"{e.name} атакует!");
                     e.Attack(player, random);
+                    gamePage.UpdateUI();
                 }
                 if (!player.isAlive())
                 {
-                    Logger.Log("Вы погибли...");
+                    player.isFrosen = false;
+                    gamePage.NextStep();
                     return;
                 }
             }
 
+            player.isDefencing = false;
+
             if (player.isFrosen)
             {
                 Logger.Log("Подморозили вас конечно! Пропуск хода.");
+                await Task.Delay(1500);
                 player.isFrosen = false;
-                player.isDefencing = false;
-                EnemiesTurn(); 
+                EnemiesTurn();
                 return;
             }
 

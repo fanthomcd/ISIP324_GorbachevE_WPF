@@ -7,6 +7,30 @@
         mc:Ignorable="d"
         Title="MainWindow" Height="700" Width="1000">
     <Grid>
-        <Frame x:Name="MainFrame" Source="Pages/StartPage.xaml" NavigationUIVisibility="Hidden"></Frame>
+        <Grid.Style>
+            <Style TargetType="Grid">
+                <Setter Property="Background" Value="White"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsFrozen}" Value="True">
+                        <Setter Property="Background" Value="#FF87CEFA"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </Grid.Style>
+
+        <Frame x:Name="MainFrame" Source="Pages/StartPage.xaml" NavigationUIVisibility="Hidden"/>
+
+        <Border IsHitTestVisible="False" Background="#440099FF">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsFrozen}" Value="True">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+        </Border>
     </Grid>
 </Window>

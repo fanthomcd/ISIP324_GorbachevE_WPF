@@ -23,11 +23,11 @@
             </Grid.ColumnDefinitions>
             <TextBlock x:Name="FloorTB" Grid.Column="0" Text="Этаж №"/>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Grid.Column="1">
-                <TextBlock Text="HP: 100/100"/>
-                <ProgressBar x:Name="HealthPB" Maximum="100" Margin="20, 10" Width="225"></ProgressBar>
+                <TextBlock x:Name="HealthTB" Text="HP: 100/100"/>
+                <ProgressBar x:Name="HealthPB" Maximum="100" Margin="20, 10" Width="225"/>
             </StackPanel>
         </Grid>
-        <Frame x:Name="Frame" Grid.Row="2" Source="Pages/BattlePage.xaml" NavigationUIVisibility="Hidden"/>
+        <Frame x:Name="Frame" Grid.Row="2" NavigationUIVisibility="Hidden"/>
         <Grid Grid.Row="3">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
@@ -54,8 +54,8 @@
                     <TextBlock x:Name="EArmorAbsoluteTB"/>
                 </StackPanel>
             </Grid>
-            <ScrollViewer Grid.Column="1">
-                <TextBlock x:Name="Logi" Text="{Binding StatusText}" TextWrapping="Wrap" VerticalAlignment="Bottom"/>
+            <ScrollViewer x:Name="LogScroll" Grid.Column="1">
+                <TextBlock x:Name="Logi" Text="{Binding StatusText}" TextWrapping="Wrap" VerticalAlignment="Bottom" SizeChanged="Logi_SizeChanged"/>
             </ScrollViewer>
         </Grid>
     </Grid>

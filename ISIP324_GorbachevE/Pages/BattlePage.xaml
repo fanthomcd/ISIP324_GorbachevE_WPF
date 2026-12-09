@@ -13,24 +13,44 @@
             <RowDefinition Height="*"/>
             <RowDefinition Height="auto"/>
         </Grid.RowDefinitions>
-        <WrapPanel Grid.Row="0">
-            <ListBox x:Name="EnemiesB">
-                <ListBox.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <WrapPanel />
-                    </ItemsPanelTemplate>
-                </ListBox.ItemsPanel>
-                <ListBox.ItemTemplate>
-                    <DataTemplate>
-                        <StackPanel Width="250" Margin="5">
-                            <ProgressBar Value="{Binding currentHP}" Maximum="{Binding maxHP}"/>
-                            <Image Source="{Binding image}" MaxHeight="150"/>
-                            <TextBlock Text="{Binding name}" FontWeight="Bold"/>
+        <ListBox x:Name="EnemiesB" Grid.Row="0" HorizontalAlignment="Center" VerticalAlignment="Center" BorderThickness="0"    Background="Transparent">
+            <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <WrapPanel HorizontalAlignment="Center"/>
+                </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Border x:Name="CardBorder" Width="250" Margin="6" Padding="8" CornerRadius="8" BorderThickness="2">
+                        <StackPanel>
+                            <Grid Height="24" Margin="0,0,0,6">
+                                <ProgressBar x:Name="HpBar" Value="{Binding currentHP, Mode=OneWay}" Maximum="{Binding maxHP, Mode=OneWay}" Foreground="green" Background="#FF2B2B2B"  BorderBrush="Black" BorderThickness="1.5"/>
+                                <TextBlock Text="{Binding HPText, Mode=OneWay}"  Foreground="White" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0"/>
+                            </Grid>
+
+                            <Grid>
+                                <Image x:Name="EnemyImg" Source="{Binding image}" MaxHeight="150"/>
+                                <Border x:Name="DeadOverlay" Background="#AA6E6E6E" Visibility="Collapsed"/>
+                            </Grid>
+
+                            <TextBlock x:Name="EnemyNameTB" Text="{Binding name}" FontWeight="Bold"/>
                         </StackPanel>
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
-        </WrapPanel>
+                    </Border>
+
+                    <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding IsDead}" Value="True">
+                            <Setter TargetName="CardBorder" Property="Background" Value="#FFE2E2E2"/>
+                            <Setter TargetName="CardBorder" Property="BorderBrush" Value="#FF9E9E9E"/>
+                            <Setter TargetName="EnemyImg" Property="Opacity" Value="0.4"/>
+                            <Setter TargetName="DeadOverlay" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="EnemyNameTB" Property="Foreground" Value="Gray"/>
+                            <Setter TargetName="HpBar" Property="Background" Value="#FF666666"/>
+                            <Setter TargetName="HpBar" Property="BorderBrush" Value="#FF888888"/>
+                        </DataTrigger>
+                    </DataTemplate.Triggers>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
         <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center">
             <Button Content="Attack" x:Name="AttackBTN" Click="Attack_Click"/>
             <Button Content="Defense" x:Name="DefenseBTN" Click="Defence_Click"/>

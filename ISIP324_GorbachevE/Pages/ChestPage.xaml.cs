@@ -17,17 +17,20 @@ using System.Windows.Shapes;
 
 namespace ISIP324_GorbachevE.Pages
 {
-    /// <summary>
-    /// Логика взаимодействия для ChestPage.xaml
-    /// </summary>
     public partial class ChestPage : Page
     {
         Player player;
         Random random;
-        Weapon we; Equipment eq;
+        GamePage gamePage;
+        Weapon we;
+        Equipment eq;
         bool isWeapon;
+        bool isHeal;
+        private static int lastSod = -1;
+        private static int lastWeaponIndex = -1;
+        private static int lastEquipmentIndex = -1;
         List<Weapon> weapons = new List<Weapon>()
-            {
+        {
             new Weapon("Пукалка", 2, 0.1m),
             new Weapon("Волына", 15, 0.66m),
             new Weapon("Палочка выручалочка", 5, 0.77m),
@@ -39,12 +42,12 @@ namespace ISIP324_GorbachevE.Pages
             new Weapon("Ручка", 2, 0.3m),
             new Weapon("Топор Рыкарей", 33, 0.33m),
             new Weapon("Пёся", 1000, 1m),
-            };
+        };
 
         List<Equipment> equipment = new List<Equipment>()
-            {
+        {
             new Equipment("Обычная броня", 0.05m, 1),
-            new Equipment("Коcоворотка", 0.15m, 2),
+            new Equipment("Косоворотка", 0.15m, 2),
             new Equipment("Железная дева", 0.1m, 5),
             new Equipment("Стальные яйца", 0.88m, 0.88m),
             new Equipment("Мифриловая броня", 0.2m, 10),
@@ -53,19 +56,50 @@ namespace ISIP324_GorbachevE.Pages
             new Equipment("Броня из пёси", 0.77m, 10),
             new Equipment("БДСМ-Костюм", -0.25m, 60),
             new Equipment("Фурсьют", -1m, -50),
-            };
-        public ChestPage(Player pl, Random rnd )
+        };
+
+        public ChestPage(Player pl, Random rnd, GamePage gp)
         {
-            player = pl; random = rnd;
+            player = pl;
+            random = rnd;
+            gamePage = gp;
             InitializeComponent();
-            Console.WriteLine("Вы нашли сундук! Содержимое:");
-            int sod = random.Next(0, 3);
+            Logger.Log("Вы нашли сундук!");
+
+            int sod;
+            do
+            {
+                sod = random.Next(0, 3);
+            } while (sod == lastSod);
+            lastSod = sod;
 
             switch (sod)
             {
-                case 0: player.Heal(); return;
-                case 1: this.EquipWeapon(weapons[random.Next(0, weapons.Count)]); return;
-                case 2:this.EquipEquipment(equipment[random.Next(0, equipment.Count)]); return;
+                case 0:
+                    isHeal = true;
+                    ChestContentNameTB.Text = "Зелье здоровья";
+                    ChestContentState1TB.Text = "Восстанавливает HP до максимума";
+                    ChestContentState2TB.Text = "";
+                    TakeBTN.Content = "Выпить";
+                    break;
+                case 1:
+                    int wIndex;
+                    do
+                    {
+                        wIndex = random.Next(0, weapons.Count);
+                    } while (wIndex == lastWeaponIndex);
+                    lastWeaponIndex = wIndex;
+                    EquipWeapon(weapons[wIndex]);
+                    break;
+                case 2:
+                    int eqIndex;
+                    do
+                    {
+                        eqIndex = random.Next(0, equipment.Count);
+                    } while (eqIndex == lastEquipmentIndex);
+                    lastEquipmentIndex = eqIndex;
+                    EquipEquipment(equipment[eqIndex]);
+                    break;
             }
         }
 
@@ -73,8 +107,8 @@ namespace ISIP324_GorbachevE.Pages
         {
             eq = equipment;
             ChestContentNameTB.Text = equipment.name;
-            ChestContentState1TB.Text = $"Процент Брони: {equipment.armorPercent*100}%";
-            ChestContentState2TB.Text = $"Абсолютная роня: {equipment.armorAbsolute}";
+            ChestContentState1TB.Text = $"Процент Брони: {equipment.armorPercent * 100}%";
+            ChestContentState2TB.Text = $"Абсолютная броня: {equipment.armorAbsolute}";
             isWeapon = false;
         }
 
@@ -83,24 +117,26 @@ namespace ISIP324_GorbachevE.Pages
             we = weapon;
             ChestContentNameTB.Text = weapon.name;
             ChestContentState1TB.Text = $"Урон: {weapon.damage}";
-            ChestContentState2TB.Text = $"Шанс критического удара: {weapon.critChance}";
+            ChestContentState2TB.Text = $"Шанс критического удара: {weapon.critChance * 100}%";
             isWeapon = true;
         }
 
         private void TakeBTN_Click(object sender, RoutedEventArgs e)
         {
-            if (isWeapon)
-            {
+            if (isHeal)
+                player.Heal();
+            else if (isWeapon)
                 player.EquipWeapon(we);
-            } else
-            {
+            else
                 player.EquipEquipment(eq);
-            }
+
+            gamePage.NextStep();
         }
 
         private void ThrowBTN_Click(object sender, RoutedEventArgs e)
         {
             Logger.Log("Ну ладно");
+            gamePage.NextStep();
         }
     }
 }

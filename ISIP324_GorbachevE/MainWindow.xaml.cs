@@ -15,18 +15,16 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using ISIP324_GorbachevE.LogicFiles;
 
 namespace ISIP324_GorbachevE
 {
-    /// <summary>
-    /// Логика взаимодействия для MainWindow.xaml
-    /// </summary>
-    
     public partial class MainWindow : Window
     {
         public MainWindow()
         {
+            InitializeComponent();
+            DataContext = Player.GetInstance();
         }
-
     }
 }

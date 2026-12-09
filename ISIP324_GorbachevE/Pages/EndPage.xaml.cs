@@ -12,12 +12,11 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using ISIP324_GorbachevE.LogicFiles;
+using ISIP324_GorbachevE.LogicFiles.Utils;
 
 namespace ISIP324_GorbachevE.Pages
 {
-    /// <summary>
-    /// Логика взаимодействия для EndPage.xaml
-    /// </summary>
     public partial class EndPage : Page
     {
         public EndPage()
@@ -27,7 +26,9 @@ namespace ISIP324_GorbachevE.Pages
 
         private void Restart_Click(object sender, RoutedEventArgs e)
         {
-
+            Logger.Instance.StatusText = "Новая игра!\n";
+            Player.GetInstance().Reset();
+            NavigationService.Navigate(new GamePage());
         }
     }
 }

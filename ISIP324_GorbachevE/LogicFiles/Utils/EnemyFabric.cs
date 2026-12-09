@@ -8,9 +8,18 @@ namespace ISIP324_GorbachevE.LogicFiles
 {
     static public class EnemyFabric
     {
+        private static int lastEnemyType = -1;
+        private static int lastBossType = -1;
+
         static public Enemy createEnemy(Random rand, int steps)
         {
-            int etype = rand.Next(1, 4);
+            int etype;
+            do
+            {
+                etype = rand.Next(1, 4);
+            } while (etype == lastEnemyType);
+            lastEnemyType = etype;
+
             decimal diff = 1 + steps / 50m;
             switch (etype)
             {
@@ -20,9 +29,16 @@ namespace ISIP324_GorbachevE.LogicFiles
                 default: return new Gorlanov(rand.Next(50, 150), rand.Next(10, 20), 0.25m, 0.00000001m, "ВВГ", false);
             }
         }
+
         static public Enemy createBoss(Random rand, int steps)
         {
-            int etype = rand.Next(1, 5);
+            int etype;
+            do
+            {
+                etype = rand.Next(1, 5);
+            } while (etype == lastBossType);
+            lastBossType = etype;
+
             decimal diff = 1 + steps / 50m;
             switch (etype)
             {
