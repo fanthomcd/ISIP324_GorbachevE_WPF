@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="37a984cd28584fe38de5daf74e5902ef" Name="Diagram1">
+        <EntityTypeShape EntityType="CosmicLodgeDatabaseModel.Appointment" Width="1.5" PointX="5.25" PointY="4.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="CosmicLodgeDatabaseModel.AppointmentStatus" Width="1.5" PointX="3" PointY="17.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="CosmicLodgeDatabaseModel.Manufacturer" Width="1.5" PointX="3" PointY="11.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="CosmicLodgeDatabaseModel.MasterService" Width="1.5" PointX="8.25" PointY="5.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="CosmicLodgeDatabaseModel.Order" Width="1.5" PointX="5.25" PointY="0.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="CosmicLodgeDatabaseModel.OrderProduct" Width="1.5" PointX="7.5" PointY="1.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="CosmicLodgeDatabaseModel.OrderStatus" Width="1.5" PointX="3" PointY="1.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="CosmicLodgeDatabaseModel.PaymentMethod" Width="1.5" PointX="3" PointY="9" IsExpanded="true" />
+        <EntityTypeShape EntityType="CosmicLodgeDatabaseModel.Product" Width="1.5" PointX="5.25" PointY="11.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="CosmicLodgeDatabaseModel.ProductType" Width="1.5" PointX="3" PointY="13.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="CosmicLodgeDatabaseModel.Role" Width="1.5" PointX="0.75" PointY="5.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="CosmicLodgeDatabaseModel.ServiceType" Width="1.5" PointX="3" PointY="19.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="CosmicLodgeDatabaseModel.User" Width="1.5" PointX="3" PointY="4.625" IsExpanded="true" />
+        <AssociationConnector Association="CosmicLodgeDatabaseModel.FK__Appointme__Appoi__619B8048" ManuallyRouted="false" />
+        <AssociationConnector Association="CosmicLodgeDatabaseModel.FK__Appointme__Clien__5FB337D6" ManuallyRouted="false" />
+        <AssociationConnector Association="CosmicLodgeDatabaseModel.FK__Appointme__Maste__5DCAEF64" ManuallyRouted="false" />
+        <AssociationConnector Association="CosmicLodgeDatabaseModel.FK__Appointme__Payme__60A75C0F" ManuallyRouted="false" />
+        <AssociationConnector Association="CosmicLodgeDatabaseModel.FK__Appointme__Servi__5EBF139D" ManuallyRouted="false" />
+        <AssociationConnector Association="CosmicLodgeDatabaseModel.FK__Product__Manufac__6B24EA82" ManuallyRouted="false" />
+        <AssociationConnector Association="CosmicLodgeDatabaseModel.FK__MasterSer__Servi__571DF1D5" ManuallyRouted="false" />
+        <AssociationConnector Association="CosmicLodgeDatabaseModel.FK__MasterSer__UserI__5629CD9C" ManuallyRouted="false" />
+        <AssociationConnector Association="CosmicLodgeDatabaseModel.FK__Order__OrderStat__73BA3083" ManuallyRouted="false" />
+        <AssociationConnector Association="CosmicLodgeDatabaseModel.FK__Order__PaymentMe__72C60C4A" ManuallyRouted="false" />
+        <AssociationConnector Association="CosmicLodgeDatabaseModel.FK__Order__UserId__70DDC3D8" ManuallyRouted="false" />
+        <AssociationConnector Association="CosmicLodgeDatabaseModel.FK__OrderProd__Order__76969D2E" ManuallyRouted="false" />
+        <AssociationConnector Association="CosmicLodgeDatabaseModel.FK__OrderProd__Produ__778AC167" ManuallyRouted="false" />
+        <AssociationConnector Association="CosmicLodgeDatabaseModel.FK__Product__Product__6A30C649" ManuallyRouted="false" />
+        <AssociationConnector Association="CosmicLodgeDatabaseModel.FK__User__RoleId__4E88ABD4" ManuallyRouted="false" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>
