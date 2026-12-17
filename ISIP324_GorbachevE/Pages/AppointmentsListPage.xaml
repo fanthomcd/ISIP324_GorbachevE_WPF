@@ -6,9 +6,46 @@
       xmlns:local="clr-namespace:ISIP324_GorbachevE.Pages"
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800"
-      Title="AppointmentsListPage">
+      Title="AppointmentsListPage" Loaded="Page_Loaded">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
 
-    <Grid>
-        
-    </Grid>
-</Page>
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Button x:Name="BackBTN" Content="Назад" Click="BackBTN_Click" Grid.Column="0"/>
+                <TextBlock x:Name="HeaderTB" Text="Доступные записи" Style="{StaticResource HTBlS}" Grid.Column="1"/>
+            </Grid>
+
+            <WrapPanel Grid.Row="1" HorizontalAlignment="Center">
+                <TextBlock Text="Фильтр по дате:"/>
+                <DatePicker x:Name="FilterDP" SelectedDateChanged="FilterDP_SelectedDateChanged"/>
+                <Button x:Name="ClearDateBTN" Content="Все даты" Click="ClearDateBTN_Click"/>
+            </WrapPanel>
+
+            <ListBox x:Name="AppointmentsLB" Grid.Row="2" HorizontalContentAlignment="Stretch">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Border BorderThickness="1">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="{Binding DateText}"/>
+                                <TextBlock Grid.Column="1" Text="{Binding TimeText}"/>
+                                <Button Grid.Column="2" Content="Записаться" Click="BookBTN_Click"/>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Grid>
+    </Page>

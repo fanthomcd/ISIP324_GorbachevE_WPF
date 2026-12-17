@@ -6,9 +6,211 @@
       xmlns:local="clr-namespace:ISIP324_GorbachevE.Pages"
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800"
-      Title="ManagerPage">
+      Title="ManagerPage"  Loaded="Page_Loaded">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
 
-    <Grid>
-        
-    </Grid>
-</Page>
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Button x:Name="BackBTN" Content="Назад" Click="BackBTN_Click" Grid.Column="0"/>
+                <TextBlock Text="Панель менеджера" Style="{StaticResource HTBlS}" Grid.Column="1"/>
+            </Grid>
+
+            <TabControl Grid.Row="1">
+                <!-- 1. ЗАПИСИ -->
+                <TabItem Header="Записи">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <DataGrid x:Name="AppointmentsDG" Grid.Row="0" AutoGenerateColumns="False" IsReadOnly="True" SelectionChanged="AppointmentsDG_SelectionChanged">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="№" Binding="{Binding Id}"/>
+                                <DataGridTextColumn Header="Дата и время" Binding="{Binding DateTimeText}"/>
+                                <DataGridTextColumn Header="Мастер" Binding="{Binding MasterName}"/>
+                                <DataGridTextColumn Header="Услуга" Binding="{Binding ServiceName}"/>
+                                <DataGridTextColumn Header="Клиент" Binding="{Binding ClientName}"/>
+                                <DataGridTextColumn Header="Статус" Binding="{Binding StatusName}"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <StackPanel Grid.Row="1">
+                            <WrapPanel>
+                                <TextBlock Text="Поиск клиента:"/>
+                                <TextBox x:Name="ClientSearchTBX" TextChanged="ClientSearchTBX_TextChanged"/>
+                                <TextBlock Text="Клиент:"/>
+                                <ComboBox x:Name="AppClientCB" DisplayMemberPath="DisplayText"/>
+                                <TextBlock Text="Мастер:"/>
+                                <ComboBox x:Name="AppMasterCB" DisplayMemberPath="FullName"/>
+                                <TextBlock Text="Услуга:"/>
+                                <ComboBox x:Name="AppServiceCB" DisplayMemberPath="Name"/>
+                            </WrapPanel>
+                            <WrapPanel>
+                                <TextBlock Text="Дата:"/>
+                                <DatePicker x:Name="AppDateDP"/>
+                                <TextBlock Text="Время:"/>
+                                <TextBox x:Name="AppTimeTBX" Text="12:00"/>
+                                <TextBlock Text="Оплата:"/>
+                                <ComboBox x:Name="AppPaymentCB" DisplayMemberPath="Name"/>
+                                <TextBlock Text="Комментарий:"/>
+                                <TextBox x:Name="AppCommentTBX"/>
+                            </WrapPanel>
+                            <WrapPanel HorizontalAlignment="Center">
+                                <Button Content="Создать" Click="CreateAppBTN_Click"/>
+                                <Button Content="Перенести" Click="RescheduleAppBTN_Click"/>
+                                <Button Content="Отменить" Click="CancelAppBTN_Click"/>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Grid>
+                </TabItem>
+
+                <!-- 2. ЗАКАЗЫ -->
+                <TabItem Header="Заказы">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <DataGrid x:Name="OrdersDG" Grid.Row="0" AutoGenerateColumns="False" IsReadOnly="True">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="№" Binding="{Binding Id}"/>
+                                <DataGridTextColumn Header="Клиент" Binding="{Binding ClientName}"/>
+                                <DataGridTextColumn Header="Телефон" Binding="{Binding ClientPhone}"/>
+                                <DataGridTextColumn Header="Получение" Binding="{Binding PickupDate, StringFormat=dd.MM.yyyy}"/>
+                                <DataGridTextColumn Header="Оплата" Binding="{Binding PaymentName}"/>
+                                <DataGridTextColumn Header="Статус" Binding="{Binding StatusName}"/>
+                                <DataGridTextColumn Header="Состав" Binding="{Binding ItemsSummary}"/>
+                                <DataGridTextColumn Header="Сумма" Binding="{Binding TotalSum, StringFormat={}{0:F2} ₽}"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center">
+                            <Button Content="Выдать" Click="IssueOrderBTN_Click"/>
+                        </StackPanel>
+                    </Grid>
+                </TabItem>
+
+                <!-- 3. ТОВАРЫ -->
+                <TabItem Header="Товары">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <DataGrid x:Name="ProductsDG" Grid.Row="0" AutoGenerateColumns="False" IsReadOnly="True" SelectionChanged="ProductsDG_SelectionChanged">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="№" Binding="{Binding Id}"/>
+                                <DataGridTextColumn Header="Название" Binding="{Binding Name}"/>
+                                <DataGridTextColumn Header="Тип" Binding="{Binding ProductTypeName}"/>
+                                <DataGridTextColumn Header="Производитель" Binding="{Binding ManufacturerName}"/>
+                                <DataGridTextColumn Header="Цена" Binding="{Binding Price, StringFormat={}{0:F2}}"/>
+                                <DataGridTextColumn Header="Скидка %" Binding="{Binding DiscountPercent}"/>
+                                <DataGridTextColumn Header="Оценка" Binding="{Binding Rating}"/>
+                                <DataGridTextColumn Header="Статус" Binding="{Binding StatusText}"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <StackPanel Grid.Row="1">
+                            <WrapPanel>
+                                <TextBlock Text="Название:"/>
+                                <TextBox x:Name="ProdNameTBX"/>
+                                <TextBlock Text="Цена:"/>
+                                <TextBox x:Name="ProdPriceTBX"/>
+                                <TextBlock Text="Скидка %:"/>
+                                <TextBox x:Name="ProdDiscountTBX" Text="0"/>
+                                <TextBlock Text="Оценка:"/>
+                                <TextBox x:Name="ProdRatingTBX" Text="5"/>
+                            </WrapPanel>
+                            <WrapPanel>
+                                <TextBlock Text="Тип:"/>
+                                <ComboBox x:Name="ProdTypeCB" DisplayMemberPath="Name"/>
+                                <TextBlock Text="Производитель:"/>
+                                <ComboBox x:Name="ProdManCB" DisplayMemberPath="Name"/>
+                                <TextBlock Text="Описание:"/>
+                                <TextBox x:Name="ProdDescTBX"/>
+                            </WrapPanel>
+                            <WrapPanel HorizontalAlignment="Center">
+                                <Button Content="Добавить" Click="AddProductBTN_Click"/>
+                                <Button Content="Изменить" Click="EditProductBTN_Click"/>
+                                <Button Content="Заморозить" Click="ToggleFreezeProductBTN_Click"/>
+                                <Button Content="Удалить" Click="DeleteProductBTN_Click"/>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Grid>
+                </TabItem>
+
+                <!-- 4. ПРОИЗВОДИТЕЛИ -->
+                <TabItem Header="Производители">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <DataGrid x:Name="ManufacturersDG" Grid.Row="0" AutoGenerateColumns="False" IsReadOnly="True" SelectionChanged="ManufacturersDG_SelectionChanged">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="№" Binding="{Binding Id}"/>
+                                <DataGridTextColumn Header="Название" Binding="{Binding Name}"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <WrapPanel Grid.Row="1" HorizontalAlignment="Center">
+                            <TextBlock Text="Название:"/>
+                            <TextBox x:Name="ManNameTBX"/>
+                            <Button Content="Добавить" Click="AddManBTN_Click"/>
+                            <Button Content="Изменить" Click="EditManBTN_Click"/>
+                        </WrapPanel>
+                    </Grid>
+                </TabItem>
+
+                <!-- 5. ТИПЫ ТОВАРОВ -->
+                <TabItem Header="Типы товаров">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <DataGrid x:Name="ProductTypesDG" Grid.Row="0" AutoGenerateColumns="False" IsReadOnly="True" SelectionChanged="ProductTypesDG_SelectionChanged">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="№" Binding="{Binding Id}"/>
+                                <DataGridTextColumn Header="Название" Binding="{Binding Name}"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <WrapPanel Grid.Row="1" HorizontalAlignment="Center">
+                            <TextBlock Text="Название:"/>
+                            <TextBox x:Name="PTypeNameTBX"/>
+                            <Button Content="Добавить" Click="AddPTypeBTN_Click"/>
+                            <Button Content="Изменить" Click="EditPTypeBTN_Click"/>
+                        </WrapPanel>
+                    </Grid>
+                </TabItem>
+
+                <!-- 6. УСЛУГИ -->
+                <TabItem Header="Услуги">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <DataGrid x:Name="ServiceTypesDG" Grid.Row="0" AutoGenerateColumns="False" IsReadOnly="True" SelectionChanged="ServiceTypesDG_SelectionChanged">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="№" Binding="{Binding Id}"/>
+                                <DataGridTextColumn Header="Название" Binding="{Binding Name}"/>
+                                <DataGridTextColumn Header="Цена" Binding="{Binding Price, StringFormat={}{0:F2} ₽}"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <WrapPanel Grid.Row="1" HorizontalAlignment="Center">
+                            <TextBlock Text="Название:"/>
+                            <TextBox x:Name="ServiceNameTBX"/>
+                            <TextBlock Text="Цена:"/>
+                            <TextBox x:Name="ServicePriceTBX"/>
+                            <Button Content="Добавить" Click="AddServiceBTN_Click"/>
+                            <Button Content="Изменить" Click="EditServiceBTN_Click"/>
+                        </WrapPanel>
+                    </Grid>
+                </TabItem>
+            </TabControl>
+        </Grid>
+    </Page>

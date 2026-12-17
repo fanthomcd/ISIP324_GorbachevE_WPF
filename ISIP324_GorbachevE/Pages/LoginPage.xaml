@@ -1,0 +1,48 @@
+﻿<Page x:Class="ISIP324_GorbachevE.Pages.LoginPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:local="clr-namespace:ISIP324_GorbachevE.Pages"
+      mc:Ignorable="d"
+      d:DesignHeight="450" d:DesignWidth="800"
+      Title="LoginPage">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Button x:Name="BackBTN" Content="Назад" Click="BackBTN_Click" HorizontalAlignment="Left" Grid.Row="0"/>
+
+        <TabControl Grid.Row="1">
+            <TabItem Header="Вход">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <TextBlock Text="Вход в аккаунт" Style="{StaticResource HTBlS}"/>
+                    <TextBlock Text="Логин:"/>
+                    <TextBox x:Name="LoginTBX"/>
+                    <TextBlock Text="Пароль:"/>
+                    <PasswordBox x:Name="PasswordPWB"/>
+                    <Button x:Name="EnterBTN" Content="Войти" Click="EnterBTN_Click"/>
+                </StackPanel>
+            </TabItem>
+
+            <TabItem Header="Регистрация">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock Text="Регистрация" Style="{StaticResource HTBlS}"/>
+                        <TextBlock Text="ФИО:"/>
+                        <TextBox x:Name="RegFullNameTBX"/>
+                        <TextBlock Text="Телефон:"/>
+                        <TextBox x:Name="RegPhoneTBX"/>
+                        <TextBlock Text="Логин:"/>
+                        <TextBox x:Name="RegLoginTBX"/>
+                        <TextBlock Text="Пароль:"/>
+                        <PasswordBox x:Name="RegPasswordPWB"/>
+                        <Button x:Name="RegisterBTN" Content="Создать" Click="RegisterBTN_Click"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</Page>

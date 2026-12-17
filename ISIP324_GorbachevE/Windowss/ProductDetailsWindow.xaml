@@ -6,7 +6,18 @@
         xmlns:local="clr-namespace:ISIP324_GorbachevE.Windowss"
         mc:Ignorable="d"
         Title="ProductDetailsWindow" Height="450" Width="800">
-    <Grid>
-        
-    </Grid>
+    <ScrollViewer>
+        <StackPanel VerticalAlignment="Center">
+            <TextBlock x:Name="NameTB" Style="{StaticResource HTBlS}" TextWrapping="Wrap"/>
+            <TextBlock x:Name="TypeTB"/>
+            <TextBlock x:Name="ManufacturerTB"/>
+            <TextBlock x:Name="PriceTB"/>
+            <TextBlock x:Name="RatingTB"/>
+            <TextBlock x:Name="DescriptionTB" TextWrapping="Wrap"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                <Button x:Name="AddCartBTN" Content="В корзину" Click="AddCartBTN_Click"/>
+                <Button x:Name="CloseBTN" Content="Закрыть" Click="CloseBTN_Click"/>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
 </Window>

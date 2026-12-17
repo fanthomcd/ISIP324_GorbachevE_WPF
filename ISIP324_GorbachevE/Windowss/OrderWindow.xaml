@@ -1,0 +1,21 @@
+﻿<Window x:Class="ISIP324_GorbachevE.Windowss.OrderWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:ISIP324_GorbachevE.Windowss"
+        mc:Ignorable="d"
+        Title="OrderWindow" Height="450" Width="800">
+    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+        <TextBlock Text="Оформление заказа" Style="{StaticResource HTBlS}"/>
+        <TextBlock x:Name="SumTB"/>
+        <TextBlock Text="Дата получения (не более 7 дней):"/>
+        <DatePicker x:Name="PickupDP"/>
+        <TextBlock Text="Способ оплаты:"/>
+        <ComboBox x:Name="PaymentMethodCB" DisplayMemberPath="Name"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+            <Button x:Name="ConfirmBTN" Content="Подтвердить" Click="ConfirmBTN_Click"/>
+            <Button x:Name="CancelBTN" Content="Отмена" Click="CancelBTN_Click"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

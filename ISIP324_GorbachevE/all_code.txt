@@ -1,0 +1,4155 @@
+﻿=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Models\AppSession.cs ===
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace ISIP324_GorbachevE.Models
+{
+    public class CartItem
+    {
+        public Product Product { get; set; }
+        public int Quantity { get; set; }
+
+        public decimal FinalUnitPrice
+        {
+            get { return Math.Round(Product.Price * (100 - Product.DiscountPercent) / 100m, 2); }
+        }
+
+        public decimal TotalPrice
+        {
+            get { return FinalUnitPrice * Quantity; }
+        }
+    }
+
+    public static class AppSession
+    {
+        public static User CurrentUser { get; set; }
+        public static List<CartItem> Cart = new List<CartItem>();
+
+        public static bool IsAuthorized { get { return CurrentUser != null; } }
+        public static bool IsClient { get { return CurrentUser != null && CurrentUser.RoleId == 1; } }
+        public static bool IsMaster { get { return CurrentUser != null && CurrentUser.RoleId == 2; } }
+        public static bool IsManager { get { return CurrentUser != null && CurrentUser.RoleId == 3; } }
+        public static bool IsAdmin { get { return CurrentUser != null && CurrentUser.RoleId == 4; } }
+
+        public static void AddToCart(Product product)
+        {
+            var existing = Cart.FirstOrDefault(c => c.Product.Id == product.Id);
+            if (existing != null) existing.Quantity++;
+            else Cart.Add(new CartItem { Product = product, Quantity = 1 });
+        }
+
+        public static void Logout()
+        {
+            CurrentUser = null;
+            Cart.Clear();
+        }
+    }
+}
+{
+    public class CartItem
+    {
+        public Product Product { get; set; }
+        public int Quantity { get; set; }
+
+        public decimal FinalUnitPrice =>
+            Math.Round(Product.Price * (100 - Product.DiscountPercent) / 100m, 2);
+
+        public decimal TotalPrice => FinalUnitPrice * Quantity;
+    }
+
+    public static class AppSession
+    {
+        public static User CurrentUser { get; set; }
+        public static List<CartItem> Cart { get; } = new List<CartItem>();
+
+        public static bool IsAuthorized => CurrentUser != null;
+        public static bool IsClient => CurrentUser?.RoleId == 1;
+        public static bool IsMaster => CurrentUser?.RoleId == 2;
+        public static bool IsManager => CurrentUser?.RoleId == 3;
+        public static bool IsAdmin => CurrentUser?.RoleId == 4;
+
+        public static void AddToCart(Product product)
+        {
+            var existing = Cart.FirstOrDefault(c => c.Product.Id == product.Id);
+            if (existing != null)
+                existing.Quantity++;
+            else
+                Cart.Add(new CartItem { Product = product, Quantity = 1 });
+        }
+
+        public static void Logout()
+        {
+            CurrentUser = null;
+            Cart.Clear();
+        }
+    }
+}
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Models\Core.cs ===
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Globalization;
+using System.Linq;
+using System.Runtime.CompilerServices;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Controls;
+
+namespace ISIP324_GorbachevE.Models
+{
+    internal class Core
+    {
+            public static Entities Context = new Entities();
+            public static User CurrentUser { get; set; }
+            public static ObservableCollection<CartItem> Cart { get; } = new ObservableCollection<CartItem>();
+
+            public static bool IsAuthorized => CurrentUser != null;
+            public static bool IsClient => CurrentUser != null && (CurrentUser.RoleId == 1 || CurrentUser.RoleId == 5);
+            public static bool IsMaster => CurrentUser != null && CurrentUser.RoleId == 2;
+            public static bool IsManager => CurrentUser != null && CurrentUser.RoleId == 3;
+            public static bool IsAdmin => CurrentUser != null && CurrentUser.RoleId == 4;
+
+            public static decimal GetFinalPrice(Product p)
+            {
+                return Math.Round(p.Price * (100 - p.DiscountPercent) / 100m, 2);
+            }
+
+            public static void AddToCart(Product product)
+            {
+                CartItem existing = Cart.FirstOrDefault(c => c.Product.Id == product.Id);
+                if (existing != null)
+                    existing.Quantity++;
+                else
+                    Cart.Add(new CartItem { Product = product, Quantity = 1 });
+            }
+
+            public static void Logout()
+            {
+                CurrentUser = null;
+                Cart.Clear();
+            }
+
+            public static bool TryParseDecimal(string text, out decimal result)
+            {
+                if (string.IsNullOrWhiteSpace(text))
+                {
+                    result = 0;
+                    return false;
+                }
+                string normalized = text.Trim().Replace(',', '.');
+                return decimal.TryParse(normalized, NumberStyles.Any, CultureInfo.InvariantCulture, out result);
+            }
+        }
+
+        public class CartItem : INotifyPropertyChanged
+        {
+            public Product Product { get; set; }
+            public decimal UnitPrice => Core.GetFinalPrice(Product);
+
+            private int _quantity;
+            public int Quantity
+            {
+                get => _quantity;
+                set
+                {
+                    _quantity = value;
+                    OnPropertyChanged();
+                    OnPropertyChanged(nameof(TotalPrice));
+                }
+            }
+
+            public decimal TotalPrice => UnitPrice * Quantity;
+
+            public event PropertyChangedEventHandler PropertyChanged;
+            private void OnPropertyChanged([CallerMemberName] string name = null)
+            {
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+            }
+        }
+
+        public class MasterCardItem
+        {
+            public User Master { get; set; }
+            public List<ServiceType> Services { get; set; }
+            public ServiceType SelectedService { get; set; }
+            public string ServicesSummary => "Услуги: " + string.Join(", ", Services.Select(s => s.Name));
+        }
+
+        public class ClientOption
+        {
+            public int Id { get; set; }
+            public User User { get; set; }
+            public string DisplayText { get; set; }
+        }
+
+        public class AppointmentView
+        {
+            public int Id { get; set; }
+            public Appointment Source { get; set; }
+            public string DateText => Source.AppointmentDateTime.ToString("dd.MM.yyyy");
+            public string TimeText => Source.AppointmentDateTime.ToString("HH:mm");
+            public string DateTimeText => Source.AppointmentDateTime.ToString("dd.MM.yyyy HH:mm");
+            public string MasterName { get; set; }
+            public string ServiceName { get; set; }
+            public string ClientName { get; set; }
+            public string PaymentName { get; set; }
+            public string StatusName { get; set; }
+            public string Comment => Source.Comment ?? "";
+        }
+
+        public class ProductView
+        {
+            public Product Source { get; set; }
+            public int Id => Source.Id;
+            public string Name => Source.Name;
+            public string Description => Source.Description;
+            public decimal Price => Source.Price;
+            public int DiscountPercent => Source.DiscountPercent;
+            public decimal Rating => Source.Rating;
+            public string ProductTypeName { get; set; }
+            public string ManufacturerName { get; set; }
+            public decimal FinalPrice => Core.GetFinalPrice(Source);
+            public bool HasBigDiscount => Source.DiscountPercent > 15;
+            public bool CanAddToCart => Core.IsAuthorized;
+            public string StatusText => Source.IsFrozen ? "Заморожен" : "В продаже";
+            public string PriceText => Source.DiscountPercent > 0
+                ? $"{FinalPrice:F2} ₽ (-{Source.DiscountPercent}%, было {Source.Price:F2} ₽)"
+                : $"{Source.Price:F2} ₽";
+        }
+
+        public class OrderView
+        {
+            public Order Source { get; set; }
+            public int Id => Source.Id;
+            public string ClientName { get; set; }
+            public string ClientPhone { get; set; }
+            public DateTime CreatedAt => Source.CreatedAt;
+            public DateTime PickupDate => Source.PickupDate;
+            public string PaymentName { get; set; }
+            public string StatusName { get; set; }
+            public string ItemsSummary { get; set; }
+            public decimal TotalSum { get; set; }
+        }
+
+        public class UserView
+        {
+            public User Source { get; set; }
+            public int Id => Source.Id;
+            public string FullName => Source.FullName;
+            public string Phone => Source.Phone;
+            public string Login => Source.Login;
+            public string RoleName { get; set; }
+            public string StatusText => Source.IsFrozen ? "Заморожен" : "Активен";
+        }
+    }
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Pages\AccountPage.xaml ===
+<Page x:Class="ISIP324_GorbachevE.Pages.AccountPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:ISIP324_GorbachevE.Pages"
+      mc:Ignorable="d" 
+      d:DesignHeight="450" d:DesignWidth="800"
+      Title="AccountPage" Loaded="Page_Loaded">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Button x:Name="BackBTN" Content="Назад" Click="BackBTN_Click" Grid.Column="0"/>
+                <TextBlock x:Name="HeaderTB" Text="Аккаунт" Style="{StaticResource HTBlS}" Grid.Column="1"/>
+            </Grid>
+
+            <TabControl Grid.Row="1">
+                <TabItem Header="Мои записи">
+                    <DataGrid x:Name="AppointmentsDG" AutoGenerateColumns="False" IsReadOnly="True">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Дата и время" Binding="{Binding DateTimeText}"/>
+                            <DataGridTextColumn Header="Услуга" Binding="{Binding ServiceName}"/>
+                            <DataGridTextColumn Header="Мастер" Binding="{Binding MasterName}"/>
+                            <DataGridTextColumn Header="Оплата" Binding="{Binding PaymentName}"/>
+                            <DataGridTextColumn Header="Статус" Binding="{Binding StatusName}"/>
+                            <DataGridTextColumn Header="Комментарий" Binding="{Binding Comment}"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </TabItem>
+                <TabItem Header="Мои заказы">
+                    <DataGrid x:Name="OrdersDG" AutoGenerateColumns="False" IsReadOnly="True">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="№" Binding="{Binding Id}"/>
+                            <DataGridTextColumn Header="Оформлен" Binding="{Binding CreatedAt, StringFormat=dd.MM.yyyy HH:mm}"/>
+                            <DataGridTextColumn Header="Получение" Binding="{Binding PickupDate, StringFormat=dd.MM.yyyy}"/>
+                            <DataGridTextColumn Header="Оплата" Binding="{Binding PaymentName}"/>
+                            <DataGridTextColumn Header="Статус" Binding="{Binding StatusName}"/>
+                            <DataGridTextColumn Header="Состав" Binding="{Binding ItemsSummary}"/>
+                            <DataGridTextColumn Header="Сумма" Binding="{Binding TotalSum, StringFormat={}{0:F2} ₽}"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </TabItem>
+            </TabControl>
+        </Grid>
+    </Page>
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Pages\AccountPage.xaml.cs ===
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Navigation;
+using System.Windows.Shapes;
+
+
+namespace ISIP324_GorbachevE.Pages
+    {
+        public partial class AccountPage : Page
+        {
+            public AccountPage()
+            {
+                InitializeComponent();
+            }
+
+            private void Page_Loaded(object sender, RoutedEventArgs e)
+            {
+                if (!Core.IsClient)
+                {
+                    MessageBox.Show("Страница аккаунта доступна только для клиента.");
+                    if (NavigationService != null && NavigationService.CanGoBack)
+                        NavigationService.GoBack();
+                    return;
+                }
+
+                HeaderTB.Text = $"Аккаунт: {Core.CurrentUser.FullName}";
+                int userId = Core.CurrentUser.Id;
+
+                var users = Core.Context.Set<User>().ToList();
+                var services = Core.Context.Set<ServiceType>().ToList();
+                var payments = Core.Context.Set<PaymentMethod>().ToList();
+                var appStatuses = Core.Context.Set<AppointmentStatus>().ToList();
+                var orderStatuses = Core.Context.Set<OrderStatus>().ToList();
+                var products = Core.Context.Set<Product>().ToList();
+                var orderProducts = Core.Context.Set<OrderProduct>().ToList();
+
+                var apps = Core.Context.Set<Appointment>()
+                    .Where(a => a.ClientUserId == userId)
+                    .OrderByDescending(a => a.AppointmentDateTime)
+                    .ToList();
+
+                AppointmentsDG.ItemsSource = apps.Select(a => new AppointmentView
+                {
+                    Id = a.Id,
+                    Source = a,
+                    MasterName = users.FirstOrDefault(u => u.Id == a.MasterUserId)?.FullName,
+                    ServiceName = services.FirstOrDefault(s => s.Id == a.ServiceTypeId)?.Name,
+                    PaymentName = payments.FirstOrDefault(p => p.Id == a.PaymentMethodId)?.Name,
+                    StatusName = appStatuses.FirstOrDefault(s => s.Id == a.AppointmentStatusId)?.Name
+                }).ToList();
+
+                var orders = Core.Context.Set<Order>()
+                    .Where(o => o.UserId == userId)
+                    .OrderByDescending(o => o.CreatedAt)
+                    .ToList();
+
+                OrdersDG.ItemsSource = orders.Select(o =>
+                {
+                    var items = orderProducts.Where(op => op.OrderId == o.Id).ToList();
+                    return new OrderView
+                    {
+                        Source = o,
+                        PaymentName = payments.FirstOrDefault(p => p.Id == o.PaymentMethodId)?.Name,
+                        StatusName = orderStatuses.FirstOrDefault(s => s.Id == o.OrderStatusId)?.Name,
+                        TotalSum = items.Sum(x => x.UnitPrice * x.Quantity),
+                        ItemsSummary = string.Join(", ", items.Select(x => $"{products.FirstOrDefault(p => p.Id == x.ProductId)?.Name} x{x.Quantity}"))
+                    };
+                }).ToList();
+            }
+
+            private void BackBTN_Click(object sender, RoutedEventArgs e)
+            {
+                if (NavigationService != null && NavigationService.CanGoBack)
+                    NavigationService.GoBack();
+            }
+        }
+    }
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Pages\AdminPage.xaml ===
+<Page x:Class="ISIP324_GorbachevE.Pages.AdminPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:ISIP324_GorbachevE.Pages"
+      mc:Ignorable="d" 
+      d:DesignHeight="450" d:DesignWidth="800"
+      Title="AdminPage" Loaded="Page_Loaded">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Button x:Name="BackBTN" Content="Назад" Click="BackBTN_Click" Grid.Column="0"/>
+            <TextBlock Text="Панель администратора" Style="{StaticResource HTBlS}" Grid.Column="1"/>
+        </Grid>
+
+        <DataGrid x:Name="UsersDG" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True" SelectionChanged="UsersDG_SelectionChanged">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="№" Binding="{Binding Id}"/>
+                <DataGridTextColumn Header="ФИО" Binding="{Binding FullName}"/>
+                <DataGridTextColumn Header="Телефон" Binding="{Binding Phone}"/>
+                <DataGridTextColumn Header="Логин" Binding="{Binding Login}"/>
+                <DataGridTextColumn Header="Роль" Binding="{Binding RoleName}"/>
+                <DataGridTextColumn Header="Статус" Binding="{Binding StatusText}"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <StackPanel Grid.Row="2">
+            <WrapPanel HorizontalAlignment="Center">
+                <TextBlock Text="ФИО:"/>
+                <TextBox x:Name="FullNameTBX"/>
+                <TextBlock Text="Телефон:"/>
+                <TextBox x:Name="PhoneTBX"/>
+                <TextBlock Text="Логин:"/>
+                <TextBox x:Name="LoginTBX"/>
+                <TextBlock Text="Пароль:"/>
+                <TextBox x:Name="PasswordTBX"/>
+                <TextBlock Text="Роль:"/>
+                <ComboBox x:Name="RoleCB" DisplayMemberPath="Name"/>
+            </WrapPanel>
+            <WrapPanel HorizontalAlignment="Center">
+                <Button Content="Добавить" Click="AddUserBTN_Click"/>
+                <Button Content="Изменить" Click="EditUserBTN_Click"/>
+                <Button Content="Заморозить" Click="ToggleFreezeBTN_Click"/>
+                <Button Content="Удалить" Click="DeleteUserBTN_Click"/>
+            </WrapPanel>
+        </StackPanel>
+    </Grid>
+</Page>
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Pages\AdminPage.xaml.cs ===
+using ISIP324_GorbachevE.Models;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.Entity;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Navigation;
+using System.Windows.Shapes;
+
+namespace ISIP324_GorbachevE.Pages
+{
+    public partial class AdminPage : Page
+    {
+        public AdminPage()
+        {
+            InitializeComponent();
+        }
+
+        private void Page_Loaded(object sender, RoutedEventArgs e)
+        {
+            if (!Core.IsAdmin)
+            {
+                MessageBox.Show("Доступно только для администратора.");
+                if (NavigationService != null && NavigationService.CanGoBack)
+                    NavigationService.GoBack();
+                return;
+            }
+
+            LoadData();
+        }
+
+        private void LoadData()
+        {
+            var roles = Core.Context.Set<Role>().OrderBy(r => r.Id).ToList();
+            RoleCB.ItemsSource = roles;
+            RoleCB.SelectedIndex = 0;
+
+            var users = Core.Context.Set<User>().OrderBy(u => u.Id).ToList();
+            UsersDG.ItemsSource = users.Select(u => new UserView
+            {
+                Source = u,
+                RoleName = roles.FirstOrDefault(r => r.Id == u.RoleId)?.Name
+            }).ToList();
+        }
+
+        private void UsersDG_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            var view = UsersDG.SelectedItem as UserView;
+            if (view == null) return;
+
+            var u = view.Source;
+            FullNameTBX.Text = u.FullName;
+            PhoneTBX.Text = u.Phone;
+            LoginTBX.Text = u.Login;
+            PasswordTBX.Text = u.Password;
+
+            foreach (Role r in RoleCB.Items)
+                if (r.Id == u.RoleId) { RoleCB.SelectedItem = r; break; }
+        }
+
+        private void AddUserBTN_Click(object sender, RoutedEventArgs e)
+        {
+            var role = RoleCB.SelectedItem as Role;
+            if (string.IsNullOrWhiteSpace(FullNameTBX.Text) ||
+                string.IsNullOrWhiteSpace(PhoneTBX.Text) ||
+                string.IsNullOrWhiteSpace(LoginTBX.Text) ||
+                string.IsNullOrWhiteSpace(PasswordTBX.Text) ||
+                role == null)
+            {
+                MessageBox.Show("Заполните все поля.");
+                return;
+            }
+
+            string login = LoginTBX.Text.Trim();
+            if (Core.Context.Set<User>().Any(u => u.Login == login))
+            {
+                MessageBox.Show("Пользователь с таким логином уже существует.");
+                return;
+            }
+
+            Core.Context.Set<User>().Add(new User
+            {
+                FullName = FullNameTBX.Text.Trim(),
+                Phone = PhoneTBX.Text.Trim(),
+                Login = login,
+                Password = PasswordTBX.Text.Trim(),
+                RoleId = role.Id,
+                IsFrozen = false
+            });
+            Core.Context.SaveChanges();
+
+            MessageBox.Show("Пользователь добавлен!");
+            LoadData();
+        }
+
+        private void EditUserBTN_Click(object sender, RoutedEventArgs e)
+        {
+            var view = UsersDG.SelectedItem as UserView;
+            var role = RoleCB.SelectedItem as Role;
+            if (view == null || role == null)
+            {
+                MessageBox.Show("Выберите пользователя.");
+                return;
+            }
+
+            var u = view.Source;
+            string login = LoginTBX.Text.Trim();
+            if (Core.Context.Set<User>().Any(x => x.Login == login && x.Id != u.Id))
+            {
+                MessageBox.Show("Такой логин уже занят.");
+                return;
+            }
+
+            u.FullName = FullNameTBX.Text.Trim();
+            u.Phone = PhoneTBX.Text.Trim();
+            u.Login = login;
+            u.Password = PasswordTBX.Text.Trim();
+            u.RoleId = role.Id;
+            Core.Context.SaveChanges();
+
+            MessageBox.Show("Данные пользователя обновлены!");
+            LoadData();
+        }
+
+        private void ToggleFreezeBTN_Click(object sender, RoutedEventArgs e)
+        {
+            var view = UsersDG.SelectedItem as UserView;
+            if (view == null)
+            {
+                MessageBox.Show("Выберите пользователя.");
+                return;
+            }
+
+            if (view.Id == Core.CurrentUser.Id)
+            {
+                MessageBox.Show("Нельзя заморозить самого себя.");
+                return;
+            }
+
+            view.Source.IsFrozen = !view.Source.IsFrozen;
+            Core.Context.SaveChanges();
+            LoadData();
+        }
+
+        private void DeleteUserBTN_Click(object sender, RoutedEventArgs e)
+        {
+            var view = UsersDG.SelectedItem as UserView;
+            if (view == null)
+            {
+                MessageBox.Show("Выберите пользователя.");
+                return;
+            }
+
+            if (view.Id == Core.CurrentUser.Id)
+            {
+                MessageBox.Show("Нельзя удалить самого себя.");
+                return;
+            }
+
+            try
+            {
+                Core.Context.Set<User>().Remove(view.Source);
+                Core.Context.SaveChanges();
+                LoadData();
+            }
+            catch
+            {
+                Core.Context.Entry(view.Source).State = EntityState.Unchanged;
+                MessageBox.Show("У пользователя есть записи или заказы — удалить нельзя, используйте заморозку.");
+            }
+        }
+
+        private void BackBTN_Click(object sender, RoutedEventArgs e)
+        {
+            if (NavigationService != null && NavigationService.CanGoBack)
+                NavigationService.GoBack();
+        }
+    }
+}
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Pages\AppointmentDetailsPage.xaml ===
+<Page x:Class="ISIP324_GorbachevE.Pages.AppointmentDetailsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:ISIP324_GorbachevE.Pages"
+      mc:Ignorable="d" 
+      d:DesignHeight="450" d:DesignWidth="800"
+      Title="AppointmentDetailsPage">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Button x:Name="BackBTN" Content="Назад" Click="BackBTN_Click" Grid.Column="0"/>
+            <TextBlock Text="Подробности записи" Style="{StaticResource HTBlS}" Grid.Column="1"/>
+        </Grid>
+
+        <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+            <TextBlock x:Name="DateTimeTB"/>
+            <TextBlock x:Name="ClientNameTB"/>
+            <TextBlock x:Name="ClientPhoneTB"/>
+            <TextBlock x:Name="ServiceTB"/>
+            <TextBlock x:Name="CommentTB" TextWrapping="Wrap"/>
+            <TextBlock x:Name="StatusTB"/>
+            <Button x:Name="CompleteBTN" Content="Завершить" Click="CompleteBTN_Click"/>
+        </StackPanel>
+    </Grid>
+</Page>
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Pages\AppointmentDetailsPage.xaml.cs ===
+using ISIP324_GorbachevE.Models;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Navigation;
+using System.Windows.Shapes;
+
+namespace ISIP324_GorbachevE.Pages
+{
+    public partial class AppointmentDetailsPage : Page
+    {
+        private int appointmentId;
+
+        public AppointmentDetailsPage(int appId)
+        {
+            appointmentId = appId;
+            InitializeComponent();
+        }
+
+        private void Page_Loaded(object sender, RoutedEventArgs e)
+        {
+            LoadDetails();
+        }
+
+        private void LoadDetails()
+        {
+            var app = Core.Context.Set<Appointment>().FirstOrDefault(a => a.Id == appointmentId);
+            if (app == null)
+            {
+                MessageBox.Show("Запись не найдена.");
+                NavigationService.GoBack();
+                return;
+            }
+
+            var client = app.ClientUserId.HasValue
+                ? Core.Context.Set<User>().FirstOrDefault(u => u.Id == app.ClientUserId.Value)
+                : null;
+            var service = Core.Context.Set<ServiceType>().FirstOrDefault(s => s.Id == app.ServiceTypeId);
+            var status = Core.Context.Set<AppointmentStatus>().FirstOrDefault(s => s.Id == app.AppointmentStatusId);
+
+            DateTimeTB.Text = $"Дата и время: {app.AppointmentDateTime:dd.MM.yyyy HH:mm}";
+            ClientNameTB.Text = $"Клиент: {(client != null ? client.FullName : "Свободное окно")}";
+            ClientPhoneTB.Text = $"Телефон: {(client != null ? client.Phone : "—")}";
+            ServiceTB.Text = $"Услуга: {service?.Name}";
+            CommentTB.Text = $"Комментарий: {(string.IsNullOrWhiteSpace(app.Comment) ? "—" : app.Comment)}";
+            StatusTB.Text = $"Статус: {status?.Name}";
+
+            CompleteBTN.IsEnabled = app.AppointmentStatusId == 2 && app.ClientUserId != null;
+        }
+
+        private void CompleteBTN_Click(object sender, RoutedEventArgs e)
+        {
+            var app = Core.Context.Set<Appointment>().FirstOrDefault(a => a.Id == appointmentId);
+            if (app == null) return;
+
+            app.AppointmentStatusId = 3; // Выполнено
+            Core.Context.SaveChanges();
+
+            MessageBox.Show("Запись отмечена как выполненная!");
+            LoadDetails();
+        }
+
+        private void BackBTN_Click(object sender, RoutedEventArgs e)
+        {
+            if (NavigationService != null && NavigationService.CanGoBack)
+                NavigationService.GoBack();
+        }
+    }
+}
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Pages\AppointmentsListPage.xaml ===
+<Page x:Class="ISIP324_GorbachevE.Pages.AppointmentsListPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:ISIP324_GorbachevE.Pages"
+      mc:Ignorable="d" 
+      d:DesignHeight="450" d:DesignWidth="800"
+      Title="AppointmentsListPage" Loaded="Page_Loaded">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Button x:Name="BackBTN" Content="Назад" Click="BackBTN_Click" Grid.Column="0"/>
+                <TextBlock x:Name="HeaderTB" Text="Доступные записи" Style="{StaticResource HTBlS}" Grid.Column="1"/>
+            </Grid>
+
+            <WrapPanel Grid.Row="1" HorizontalAlignment="Center">
+                <TextBlock Text="Фильтр по дате:"/>
+                <DatePicker x:Name="FilterDP" SelectedDateChanged="FilterDP_SelectedDateChanged"/>
+                <Button x:Name="ClearDateBTN" Content="Все даты" Click="ClearDateBTN_Click"/>
+            </WrapPanel>
+
+            <ListBox x:Name="AppointmentsLB" Grid.Row="2" HorizontalContentAlignment="Stretch">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Border BorderThickness="1">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="{Binding DateText}"/>
+                                <TextBlock Grid.Column="1" Text="{Binding TimeText}"/>
+                                <Button Grid.Column="2" Content="Записаться" Click="BookBTN_Click"/>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Grid>
+    </Page>
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Pages\AppointmentsListPage.xaml.cs ===
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Navigation;
+using System.Windows.Shapes;
+
+
+    namespace ISIP324_GorbachevE.Pages
+    {
+        public partial class AppointmentsPage : Page
+        {
+            private int masterId;
+            private int serviceTypeId;
+
+            public AppointmentsPage(int mId, int sId)
+            {
+                masterId = mId;
+                serviceTypeId = sId;
+                InitializeComponent();
+            }
+
+            private void Page_Loaded(object sender, RoutedEventArgs e)
+            {
+                LoadAppointments();
+            }
+
+            private void LoadAppointments()
+            {
+                var master = Core.Context.Set<User>().FirstOrDefault(u => u.Id == masterId);
+                var service = Core.Context.Set<ServiceType>().FirstOrDefault(s => s.Id == serviceTypeId);
+                HeaderTB.Text = $"{master?.FullName} — {service?.Name}";
+
+                var list = Core.Context.Set<Appointment>()
+                    .Where(a => a.MasterUserId == masterId
+                             && a.ServiceTypeId == serviceTypeId
+                             && a.ClientUserId == null
+                             && a.AppointmentStatusId == 1)
+                    .OrderBy(a => a.AppointmentDateTime)
+                    .ToList();
+
+                if (FilterDP.SelectedDate.HasValue)
+                {
+                    DateTime d = FilterDP.SelectedDate.Value.Date;
+                    list = list.Where(a => a.AppointmentDateTime.Date == d).ToList();
+                }
+
+                AppointmentsLB.ItemsSource = list.Select(a => new AppointmentView
+                {
+                    Id = a.Id,
+                    Source = a
+                }).ToList();
+            }
+
+            private void FilterDP_SelectedDateChanged(object sender, SelectionChangedEventArgs e)
+            {
+                LoadAppointments();
+            }
+
+            private void ClearDateBTN_Click(object sender, RoutedEventArgs e)
+            {
+                FilterDP.SelectedDate = null;
+                LoadAppointments();
+            }
+
+            private void BookBTN_Click(object sender, RoutedEventArgs e)
+            {
+                if (!Core.IsAuthorized)
+                {
+                    MessageBox.Show("Для записи необходимо войти в аккаунт.");
+                    NavigationService.Navigate(new LoginPage());
+                    return;
+                }
+
+                if (!Core.IsClient)
+                {
+                    MessageBox.Show("Самостоятельная запись доступна только клиентам.");
+                    return;
+                }
+
+                var item = (sender as Button)?.DataContext as AppointmentView;
+                if (item == null) return;
+
+                NavigationService.Navigate(new SelectedAppointmentPage(item.Id));
+            }
+
+            private void BackBTN_Click(object sender, RoutedEventArgs e)
+            {
+                if (NavigationService != null && NavigationService.CanGoBack)
+                    NavigationService.GoBack();
+            }
+        }
+    }
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Pages\BookingConfirmPage.xaml ===
+<Page x:Class="ISIP324_GorbachevE.Pages.BookingConfirmPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:ISIP324_GorbachevE.Pages"
+      mc:Ignorable="d" 
+      d:DesignHeight="450" d:DesignWidth="800"
+      Title="BookingConfirmPage">
+
+    <Grid>
+        
+    </Grid>
+</Page>
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Pages\BookingConfirmPage.xaml.cs ===
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Navigation;
+using System.Windows.Shapes;
+
+namespace ISIP324_GorbachevE.Pages
+{
+    /// <summary>
+    /// Логика взаимодействия для BookingConfirmPage.xaml
+    /// </summary>
+    public partial class BookingConfirmPage : Page
+    {
+        public BookingConfirmPage()
+        {
+            InitializeComponent();
+        }
+    }
+}
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Pages\CartPage.xaml ===
+<Page x:Class="ISIP324_GorbachevE.Pages.CartPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:ISIP324_GorbachevE.Pages"
+      mc:Ignorable="d" 
+      d:DesignHeight="450" d:DesignWidth="800"
+      Title="CartPage" Loaded="Page_Loaded">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Button x:Name="BackBTN" Content="Назад" Click="BackBTN_Click" Grid.Column="0"/>
+                <TextBlock Text="Корзина" Style="{StaticResource HTBlS}" Grid.Column="1"/>
+            </Grid>
+
+            <ListBox x:Name="CartLB" Grid.Row="1" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel/>
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Border BorderThickness="1" Width="300">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Product.Name}" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding UnitPrice, StringFormat=Цена: {0:F2} ₽}"/>
+                                <TextBlock Text="{Binding TotalPrice, StringFormat=Итого: {0:F2} ₽}"/>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <Button Content="-" Click="MinusBTN_Click"/>
+                                    <TextBlock Text="{Binding Quantity}"/>
+                                    <Button Content="+" Click="PlusBTN_Click"/>
+                                </StackPanel>
+                                <Button Content="Удалить" Click="RemoveBTN_Click"/>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center">
+                <TextBlock x:Name="TotalTB" Text="Итого: 0 ₽"/>
+                <Button x:Name="OrderBTN" Content="Заказать" Click="OrderBTN_Click"/>
+            </StackPanel>
+        </Grid>
+    </Page>
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Pages\CartPage.xaml.cs ===
+using ISIP324_GorbachevE.Models;
+using ISIP324_GorbachevE.Windows;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Navigation;
+using System.Windows.Shapes;
+
+namespace ISIP324_GorbachevE.Pages
+{
+    public partial class CartPage : Page
+    {
+        public CartPage()
+        {
+            InitializeComponent();
+        }
+
+        private void Page_Loaded(object sender, RoutedEventArgs e)
+        {
+            if (!Core.IsAuthorized)
+            {
+                MessageBox.Show("Корзина доступна только после авторизации.");
+                if (NavigationService != null && NavigationService.CanGoBack)
+                    NavigationService.GoBack();
+                return;
+            }
+
+            CartLB.ItemsSource = Core.Cart;
+            UpdateTotal();
+        }
+
+        private void UpdateTotal()
+        {
+            decimal total = Core.Cart.Sum(c => c.TotalPrice);
+            TotalTB.Text = $"Итого: {total:F2} ₽";
+        }
+
+        private void PlusBTN_Click(object sender, RoutedEventArgs e)
+        {
+            var item = (sender as Button)?.DataContext as CartItem;
+            if (item == null) return;
+            item.Quantity++;
+            UpdateTotal();
+        }
+
+        private void MinusBTN_Click(object sender, RoutedEventArgs e)
+        {
+            var item = (sender as Button)?.DataContext as CartItem;
+            if (item == null) return;
+            if (item.Quantity > 1)
+                item.Quantity--;
+            else
+                Core.Cart.Remove(item);
+            UpdateTotal();
+        }
+
+        private void RemoveBTN_Click(object sender, RoutedEventArgs e)
+        {
+            var item = (sender as Button)?.DataContext as CartItem;
+            if (item == null) return;
+            Core.Cart.Remove(item);
+            UpdateTotal();
+        }
+
+        private void OrderBTN_Click(object sender, RoutedEventArgs e)
+        {
+            if (Core.Cart.Count == 0)
+            {
+                MessageBox.Show("Корзина пуста.");
+                return;
+            }
+
+            var win = new OrderWindow();
+            if (win.ShowDialog() == true)
+                UpdateTotal();
+        }
+
+        private void BackBTN_Click(object sender, RoutedEventArgs e)
+        {
+            if (NavigationService != null && NavigationService.CanGoBack)
+                NavigationService.GoBack();
+        }
+    }
+}
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Pages\CatalogPage.xaml ===
+<Page x:Class="ISIP324_GorbachevE.Pages.CatalogPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:ISIP324_GorbachevE.Pages"
+      mc:Ignorable="d" 
+      d:DesignHeight="450" d:DesignWidth="800"
+      Title="CatalogPage">
+
+    <Grid>
+        
+    </Grid>
+</Page>
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Pages\CatalogPage.xaml.cs ===
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Navigation;
+using System.Windows.Shapes;
+
+namespace ISIP324_GorbachevE.Pages
+{
+    /// <summary>
+    /// Логика взаимодействия для CatalogPage.xaml
+    /// </summary>
+    public partial class CatalogPage : Page
+    {
+        public CatalogPage()
+        {
+            InitializeComponent();
+        }
+    }
+}
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Pages\ClientAccountPage.xaml ===
+<Page x:Class="ISIP324_GorbachevE.Pages.ClientAccountPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:ISIP324_GorbachevE.Pages"
+      mc:Ignorable="d" 
+      d:DesignHeight="450" d:DesignWidth="800"
+      Title="ClientAccountPage">
+
+    <Grid>
+        
+    </Grid>
+</Page>
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Pages\ClientAccountPage.xaml.cs ===
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Navigation;
+using System.Windows.Shapes;
+
+namespace ISIP324_GorbachevE.Pages
+{
+    /// <summary>
+    /// Логика взаимодействия для ClientAccountPage.xaml
+    /// </summary>
+    public partial class ClientAccountPage : Page
+    {
+        public ClientAccountPage()
+        {
+            InitializeComponent();
+        }
+    }
+}
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Pages\LoginPage.xaml ===
+<Page x:Class="ISIP324_GorbachevE.Pages.LoginPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:ISIP324_GorbachevE.Pages"
+      mc:Ignorable="d" 
+      d:DesignHeight="450" d:DesignWidth="800"
+      Title="LoginPage">
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Button x:Name="BackBTN" Content="Назад" Click="BackBTN_Click" HorizontalAlignment="Left" Grid.Row="0"/>
+
+            <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <TextBlock Text="Вход в аккаунт" Style="{StaticResource HTBlS}"/>
+                <TextBlock Text="Логин:"/>
+                <TextBox x:Name="LoginTBX"/>
+                <TextBlock Text="Пароль:"/>
+                <PasswordBox x:Name="PasswordPWB"/>
+                <Button x:Name="EnterBTN" Content="Войти" Click="EnterBTN_Click"/>
+            </StackPanel>
+        </Grid>
+</Page>
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Pages\LoginPage.xaml.cs ===
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Navigation;
+using System.Windows.Shapes;
+
+    namespace ISIP324_GorbachevE.Pages
+    {
+        public partial class LoginPage : Page
+        {
+            public LoginPage()
+            {
+                InitializeComponent();
+            }
+
+            private void EnterBTN_Click(object sender, RoutedEventArgs e)
+            {
+                string login = LoginTBX.Text.Trim();
+                string password = PasswordPWB.Password;
+
+                if (string.IsNullOrEmpty(login) || string.IsNullOrEmpty(password))
+                {
+                    MessageBox.Show("Введите логин и пароль.");
+                    return;
+                }
+
+                User user = Core.Context.Set<User>().FirstOrDefault(u => u.Login == login && u.Password == password);
+                if (user == null)
+                {
+                    MessageBox.Show("Неверный логин или пароль.");
+                    return;
+                }
+
+                if (user.IsFrozen)
+                {
+                    MessageBox.Show("Ваш аккаунт заморожен. Обратитесь к администратору.");
+                    return;
+                }
+
+                Core.CurrentUser = user;
+                Core.Cart.Clear();
+
+                if (Core.IsMaster) NavigationService.Navigate(new MasterPage());
+                else if (Core.IsManager) NavigationService.Navigate(new ManagerPage());
+                else if (Core.IsAdmin) NavigationService.Navigate(new AdminPage());
+                else NavigationService.Navigate(new StartPage());
+            }
+
+            private void BackBTN_Click(object sender, RoutedEventArgs e)
+            {
+                if (NavigationService != null && NavigationService.CanGoBack)
+                    NavigationService.GoBack();
+            }
+        }
+    }
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Pages\ManagerPage.xaml ===
+<Page x:Class="ISIP324_GorbachevE.Pages.ManagerPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:ISIP324_GorbachevE.Pages"
+      mc:Ignorable="d" 
+      d:DesignHeight="450" d:DesignWidth="800"
+      Title="ManagerPage"  Loaded="Page_Loaded">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Button x:Name="BackBTN" Content="Назад" Click="BackBTN_Click" Grid.Column="0"/>
+                <TextBlock Text="Панель менеджера" Style="{StaticResource HTBlS}" Grid.Column="1"/>
+            </Grid>
+
+            <TabControl Grid.Row="1">
+                <!-- 1. ЗАПИСИ -->
+                <TabItem Header="Записи">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <DataGrid x:Name="AppointmentsDG" Grid.Row="0" AutoGenerateColumns="False" IsReadOnly="True" SelectionChanged="AppointmentsDG_SelectionChanged">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="№" Binding="{Binding Id}"/>
+                                <DataGridTextColumn Header="Дата и время" Binding="{Binding DateTimeText}"/>
+                                <DataGridTextColumn Header="Мастер" Binding="{Binding MasterName}"/>
+                                <DataGridTextColumn Header="Услуга" Binding="{Binding ServiceName}"/>
+                                <DataGridTextColumn Header="Клиент" Binding="{Binding ClientName}"/>
+                                <DataGridTextColumn Header="Статус" Binding="{Binding StatusName}"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <StackPanel Grid.Row="1">
+                            <WrapPanel>
+                                <TextBlock Text="Поиск клиента:"/>
+                                <TextBox x:Name="ClientSearchTBX" TextChanged="ClientSearchTBX_TextChanged"/>
+                                <TextBlock Text="Клиент:"/>
+                                <ComboBox x:Name="AppClientCB" DisplayMemberPath="DisplayText"/>
+                                <TextBlock Text="Мастер:"/>
+                                <ComboBox x:Name="AppMasterCB" DisplayMemberPath="FullName"/>
+                                <TextBlock Text="Услуга:"/>
+                                <ComboBox x:Name="AppServiceCB" DisplayMemberPath="Name"/>
+                            </WrapPanel>
+                            <WrapPanel>
+                                <TextBlock Text="Дата:"/>
+                                <DatePicker x:Name="AppDateDP"/>
+                                <TextBlock Text="Время:"/>
+                                <TextBox x:Name="AppTimeTBX" Text="12:00"/>
+                                <TextBlock Text="Оплата:"/>
+                                <ComboBox x:Name="AppPaymentCB" DisplayMemberPath="Name"/>
+                                <TextBlock Text="Комментарий:"/>
+                                <TextBox x:Name="AppCommentTBX"/>
+                            </WrapPanel>
+                            <WrapPanel HorizontalAlignment="Center">
+                                <Button Content="Создать" Click="CreateAppBTN_Click"/>
+                                <Button Content="Перенести" Click="RescheduleAppBTN_Click"/>
+                                <Button Content="Отменить" Click="CancelAppBTN_Click"/>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Grid>
+                </TabItem>
+
+                <!-- 2. ЗАКАЗЫ -->
+                <TabItem Header="Заказы">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <DataGrid x:Name="OrdersDG" Grid.Row="0" AutoGenerateColumns="False" IsReadOnly="True">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="№" Binding="{Binding Id}"/>
+                                <DataGridTextColumn Header="Клиент" Binding="{Binding ClientName}"/>
+                                <DataGridTextColumn Header="Телефон" Binding="{Binding ClientPhone}"/>
+                                <DataGridTextColumn Header="Получение" Binding="{Binding PickupDate, StringFormat=dd.MM.yyyy}"/>
+                                <DataGridTextColumn Header="Оплата" Binding="{Binding PaymentName}"/>
+                                <DataGridTextColumn Header="Статус" Binding="{Binding StatusName}"/>
+                                <DataGridTextColumn Header="Состав" Binding="{Binding ItemsSummary}"/>
+                                <DataGridTextColumn Header="Сумма" Binding="{Binding TotalSum, StringFormat={}{0:F2} ₽}"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center">
+                            <Button Content="Выдать" Click="IssueOrderBTN_Click"/>
+                        </StackPanel>
+                    </Grid>
+                </TabItem>
+
+                <!-- 3. ТОВАРЫ -->
+                <TabItem Header="Товары">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <DataGrid x:Name="ProductsDG" Grid.Row="0" AutoGenerateColumns="False" IsReadOnly="True" SelectionChanged="ProductsDG_SelectionChanged">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="№" Binding="{Binding Id}"/>
+                                <DataGridTextColumn Header="Название" Binding="{Binding Name}"/>
+                                <DataGridTextColumn Header="Тип" Binding="{Binding ProductTypeName}"/>
+                                <DataGridTextColumn Header="Производитель" Binding="{Binding ManufacturerName}"/>
+                                <DataGridTextColumn Header="Цена" Binding="{Binding Price, StringFormat={}{0:F2}}"/>
+                                <DataGridTextColumn Header="Скидка %" Binding="{Binding DiscountPercent}"/>
+                                <DataGridTextColumn Header="Оценка" Binding="{Binding Rating}"/>
+                                <DataGridTextColumn Header="Статус" Binding="{Binding StatusText}"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <StackPanel Grid.Row="1">
+                            <WrapPanel>
+                                <TextBlock Text="Название:"/>
+                                <TextBox x:Name="ProdNameTBX"/>
+                                <TextBlock Text="Цена:"/>
+                                <TextBox x:Name="ProdPriceTBX"/>
+                                <TextBlock Text="Скидка %:"/>
+                                <TextBox x:Name="ProdDiscountTBX" Text="0"/>
+                                <TextBlock Text="Оценка:"/>
+                                <TextBox x:Name="ProdRatingTBX" Text="5"/>
+                            </WrapPanel>
+                            <WrapPanel>
+                                <TextBlock Text="Тип:"/>
+                                <ComboBox x:Name="ProdTypeCB" DisplayMemberPath="Name"/>
+                                <TextBlock Text="Производитель:"/>
+                                <ComboBox x:Name="ProdManCB" DisplayMemberPath="Name"/>
+                                <TextBlock Text="Описание:"/>
+                                <TextBox x:Name="ProdDescTBX"/>
+                            </WrapPanel>
+                            <WrapPanel HorizontalAlignment="Center">
+                                <Button Content="Добавить" Click="AddProductBTN_Click"/>
+                                <Button Content="Изменить" Click="EditProductBTN_Click"/>
+                                <Button Content="Заморозить" Click="ToggleFreezeProductBTN_Click"/>
+                                <Button Content="Удалить" Click="DeleteProductBTN_Click"/>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Grid>
+                </TabItem>
+
+                <!-- 4. ПРОИЗВОДИТЕЛИ -->
+                <TabItem Header="Производители">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <DataGrid x:Name="ManufacturersDG" Grid.Row="0" AutoGenerateColumns="False" IsReadOnly="True" SelectionChanged="ManufacturersDG_SelectionChanged">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="№" Binding="{Binding Id}"/>
+                                <DataGridTextColumn Header="Название" Binding="{Binding Name}"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <WrapPanel Grid.Row="1" HorizontalAlignment="Center">
+                            <TextBlock Text="Название:"/>
+                            <TextBox x:Name="ManNameTBX"/>
+                            <Button Content="Добавить" Click="AddManBTN_Click"/>
+                            <Button Content="Изменить" Click="EditManBTN_Click"/>
+                        </WrapPanel>
+                    </Grid>
+                </TabItem>
+
+                <!-- 5. ТИПЫ ТОВАРОВ -->
+                <TabItem Header="Типы товаров">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <DataGrid x:Name="ProductTypesDG" Grid.Row="0" AutoGenerateColumns="False" IsReadOnly="True" SelectionChanged="ProductTypesDG_SelectionChanged">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="№" Binding="{Binding Id}"/>
+                                <DataGridTextColumn Header="Название" Binding="{Binding Name}"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <WrapPanel Grid.Row="1" HorizontalAlignment="Center">
+                            <TextBlock Text="Название:"/>
+                            <TextBox x:Name="PTypeNameTBX"/>
+                            <Button Content="Добавить" Click="AddPTypeBTN_Click"/>
+                            <Button Content="Изменить" Click="EditPTypeBTN_Click"/>
+                        </WrapPanel>
+                    </Grid>
+                </TabItem>
+
+                <!-- 6. УСЛУГИ -->
+                <TabItem Header="Услуги">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <DataGrid x:Name="ServiceTypesDG" Grid.Row="0" AutoGenerateColumns="False" IsReadOnly="True" SelectionChanged="ServiceTypesDG_SelectionChanged">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="№" Binding="{Binding Id}"/>
+                                <DataGridTextColumn Header="Название" Binding="{Binding Name}"/>
+                                <DataGridTextColumn Header="Цена" Binding="{Binding Price, StringFormat={}{0:F2} ₽}"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <WrapPanel Grid.Row="1" HorizontalAlignment="Center">
+                            <TextBlock Text="Название:"/>
+                            <TextBox x:Name="ServiceNameTBX"/>
+                            <TextBlock Text="Цена:"/>
+                            <TextBox x:Name="ServicePriceTBX"/>
+                            <Button Content="Добавить" Click="AddServiceBTN_Click"/>
+                            <Button Content="Изменить" Click="EditServiceBTN_Click"/>
+                        </WrapPanel>
+                    </Grid>
+                </TabItem>
+            </TabControl>
+        </Grid>
+    </Page>
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Pages\ManagerPage.xaml.cs ===
+using ISIP324_GorbachevE.Models;
+using System;
+using System.Collections.Generic;
+using System.Data.Entity;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Navigation;
+using System.Windows.Shapes;
+
+namespace ISIP324_GorbachevE.Pages
+{
+    public partial class ManagerPage : Page
+    {
+        private List<User> allClients = new List<User>();
+
+        public ManagerPage()
+        {
+            InitializeComponent();
+        }
+
+        private void Page_Loaded(object sender, RoutedEventArgs e)
+        {
+            if (!Core.IsManager)
+            {
+                MessageBox.Show("Доступно только для менеджера.");
+                if (NavigationService != null && NavigationService.CanGoBack)
+                    NavigationService.GoBack();
+                return;
+            }
+
+            AppDateDP.SelectedDate = DateTime.Today.AddDays(1);
+            LoadAll();
+        }
+
+        private void LoadAll()
+        {
+            var users = Core.Context.Set<User>().ToList();
+            var services = Core.Context.Set<ServiceType>().OrderBy(s => s.Name).ToList();
+            var payments = Core.Context.Set<PaymentMethod>().ToList();
+            var appStatuses = Core.Context.Set<AppointmentStatus>().ToList();
+            var orderStatuses = Core.Context.Set<OrderStatus>().ToList();
+            var pTypes = Core.Context.Set<ProductType>().OrderBy(t => t.Name).ToList();
+            var mans = Core.Context.Set<Manufacturer>().OrderBy(m => m.Name).ToList();
+            var products = Core.Context.Set<Product>().OrderBy(p => p.Name).ToList();
+            var orderProducts = Core.Context.Set<OrderProduct>().ToList();
+
+            var apps = Core.Context.Set<Appointment>().OrderByDescending(a => a.AppointmentDateTime).ToList();
+            AppointmentsDG.ItemsSource = apps.Select(a => new AppointmentView
+            {
+                Id = a.Id,
+                Source = a,
+                MasterName = users.FirstOrDefault(u => u.Id == a.MasterUserId)?.FullName,
+                ServiceName = services.FirstOrDefault(s => s.Id == a.ServiceTypeId)?.Name,
+                ClientName = a.ClientUserId.HasValue
+                    ? users.FirstOrDefault(u => u.Id == a.ClientUserId.Value)?.FullName
+                    : "Свободно",
+                PaymentName = payments.FirstOrDefault(p => p.Id == a.PaymentMethodId)?.Name,
+                StatusName = appStatuses.FirstOrDefault(s => s.Id == a.AppointmentStatusId)?.Name
+            }).ToList();
+
+            allClients = users.Where(u => (u.RoleId == 1 || u.RoleId == 5) && !u.IsFrozen).OrderBy(u => u.FullName).ToList();
+            RefreshClientCombo();
+
+            AppMasterCB.ItemsSource = users.Where(u => u.RoleId == 2 && !u.IsFrozen).OrderBy(u => u.FullName).ToList();
+            AppMasterCB.SelectedIndex = 0;
+
+            AppServiceCB.ItemsSource = services;
+            AppServiceCB.SelectedIndex = 0;
+            ServiceTypesDG.ItemsSource = services;
+
+            AppPaymentCB.ItemsSource = payments;
+            AppPaymentCB.SelectedIndex = 0;
+
+            var orders = Core.Context.Set<Order>().OrderByDescending(o => o.CreatedAt).ToList();
+            OrdersDG.ItemsSource = orders.Select(o =>
+            {
+                var client = users.FirstOrDefault(u => u.Id == o.UserId);
+                var items = orderProducts.Where(op => op.OrderId == o.Id).ToList();
+                return new OrderView
+                {
+                    Source = o,
+                    ClientName = client?.FullName,
+                    ClientPhone = client?.Phone,
+                    PaymentName = payments.FirstOrDefault(p => p.Id == o.PaymentMethodId)?.Name,
+                    StatusName = orderStatuses.FirstOrDefault(s => s.Id == o.OrderStatusId)?.Name,
+                    TotalSum = items.Sum(x => x.UnitPrice * x.Quantity),
+                    ItemsSummary = string.Join(", ", items.Select(x => $"{products.FirstOrDefault(p => p.Id == x.ProductId)?.Name} x{x.Quantity}"))
+                };
+            }).ToList();
+
+            ProductTypesDG.ItemsSource = pTypes;
+            ProdTypeCB.ItemsSource = pTypes;
+            ProdTypeCB.SelectedIndex = 0;
+
+            ManufacturersDG.ItemsSource = mans;
+            ProdManCB.ItemsSource = mans;
+            ProdManCB.SelectedIndex = 0;
+
+            ProductsDG.ItemsSource = products.Select(p => new ProductView
+            {
+                Source = p,
+                ProductTypeName = pTypes.FirstOrDefault(t => t.Id == p.ProductTypeId)?.Name,
+                ManufacturerName = mans.FirstOrDefault(m => m.Id == p.ManufacturerId)?.Name
+            }).ToList();
+        }
+
+        private void RefreshClientCombo()
+        {
+            if (AppClientCB == null || ClientSearchTBX == null) return;
+
+            string search = ClientSearchTBX.Text.Trim().ToLower();
+            var list = allClients
+                .Where(c => string.IsNullOrEmpty(search)
+                         || c.FullName.ToLower().Contains(search)
+                         || c.Phone.ToLower().Contains(search))
+                .Select(c => new ClientOption { Id = c.Id, User = c, DisplayText = $"{c.FullName} ({c.Phone})" })
+                .ToList();
+
+            list.Insert(0, new ClientOption { Id = 0, User = null, DisplayText = "Свободное окно" });
+            AppClientCB.ItemsSource = list;
+            AppClientCB.SelectedIndex = 0;
+        }
+
+        private void ClientSearchTBX_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            RefreshClientCombo();
+        }
+
+        private bool TryBuildDateTime(out DateTime dt)
+        {
+            dt = DateTime.Now;
+            if (!AppDateDP.SelectedDate.HasValue || !TimeSpan.TryParse(AppTimeTBX.Text.Trim(), out TimeSpan time))
+            {
+                MessageBox.Show("Укажите корректную дату и время в формате ЧЧ:ММ.");
+                return false;
+            }
+            dt = AppDateDP.SelectedDate.Value.Date + time;
+            return true;
+        }
+
+        private void AppointmentsDG_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            var view = AppointmentsDG.SelectedItem as AppointmentView;
+            if (view == null) return;
+
+            var app = view.Source;
+            AppDateDP.SelectedDate = app.AppointmentDateTime.Date;
+            AppTimeTBX.Text = app.AppointmentDateTime.ToString("HH:mm");
+            AppCommentTBX.Text = app.Comment ?? "";
+        }
+
+        private void CreateAppBTN_Click(object sender, RoutedEventArgs e)
+        {
+            if (!TryBuildDateTime(out DateTime dt)) return;
+
+            var master = AppMasterCB.SelectedItem as User;
+            var service = AppServiceCB.SelectedItem as ServiceType;
+            var clientOpt = AppClientCB.SelectedItem as ClientOption;
+            var payment = AppPaymentCB.SelectedItem as PaymentMethod;
+
+            if (master == null || service == null)
+            {
+                MessageBox.Show("Выберите мастера и услугу.");
+                return;
+            }
+
+            bool hasClient = clientOpt != null && clientOpt.Id > 0;
+            if (hasClient)
+            {
+                var confirm = MessageBox.Show(
+                    $"Записать клиента {clientOpt.User.FullName} к мастеру {master.FullName} на {dt:dd.MM.yyyy HH:mm}?",
+                    "Подтверждение записи", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                if (confirm != MessageBoxResult.Yes) return;
+            }
+
+            Core.Context.Set<Appointment>().Add(new Appointment
+            {
+                MasterUserId = master.Id,
+                ServiceTypeId = service.Id,
+                ClientUserId = hasClient ? (int?)clientOpt.Id : null,
+                AppointmentDateTime = dt,
+                PaymentMethodId = hasClient ? payment?.Id : null,
+                Comment = string.IsNullOrWhiteSpace(AppCommentTBX.Text) ? null : AppCommentTBX.Text.Trim(),
+                AppointmentStatusId = hasClient ? 2 : 1
+            });
+            Core.Context.SaveChanges();
+
+            MessageBox.Show("Запись создана!");
+            LoadAll();
+        }
+
+        private void RescheduleAppBTN_Click(object sender, RoutedEventArgs e)
+        {
+            var view = AppointmentsDG.SelectedItem as AppointmentView;
+            if (view == null)
+            {
+                MessageBox.Show("Выберите запись для переноса.");
+                return;
+            }
+            if (!TryBuildDateTime(out DateTime dt)) return;
+
+            var app = view.Source;
+            var clientOpt = AppClientCB.SelectedItem as ClientOption;
+            var payment = AppPaymentCB.SelectedItem as PaymentMethod;
+
+            if (clientOpt != null && clientOpt.Id > 0 && app.ClientUserId == null)
+            {
+                var confirm = MessageBox.Show(
+                    $"Записать клиента {clientOpt.User.FullName} на {dt:dd.MM.yyyy HH:mm}?",
+                    "Подтверждение записи", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                if (confirm != MessageBoxResult.Yes) return;
+
+                app.ClientUserId = clientOpt.Id;
+                app.PaymentMethodId = payment?.Id;
+                app.AppointmentStatusId = 2;
+            }
+
+            app.AppointmentDateTime = dt;
+            if (app.AppointmentStatusId == 4)
+                app.AppointmentStatusId = app.ClientUserId != null ? 2 : 1;
+
+            Core.Context.SaveChanges();
+            MessageBox.Show("Запись перенесена!");
+            LoadAll();
+        }
+
+        private void CancelAppBTN_Click(object sender, RoutedEventArgs e)
+        {
+            var view = AppointmentsDG.SelectedItem as AppointmentView;
+            if (view == null)
+            {
+                MessageBox.Show("Выберите запись для отмены.");
+                return;
+            }
+
+            view.Source.AppointmentStatusId = 4; // Отменено
+            Core.Context.SaveChanges();
+            MessageBox.Show("Запись отменена.");
+            LoadAll();
+        }
+
+        private void IssueOrderBTN_Click(object sender, RoutedEventArgs e)
+        {
+            var view = OrdersDG.SelectedItem as OrderView;
+            if (view == null)
+            {
+                MessageBox.Show("Выберите заказ.");
+                return;
+            }
+
+            view.Source.OrderStatusId = 2; // Выдан
+            Core.Context.SaveChanges();
+            MessageBox.Show("Заказ выдан и закрыт!");
+            LoadAll();
+        }
+
+        private void ProductsDG_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            var view = ProductsDG.SelectedItem as ProductView;
+            if (view == null) return;
+
+            var p = view.Source;
+            ProdNameTBX.Text = p.Name;
+            ProdPriceTBX.Text = p.Price.ToString();
+            ProdDiscountTBX.Text = p.DiscountPercent.ToString();
+            ProdRatingTBX.Text = p.Rating.ToString();
+            ProdDescTBX.Text = p.Description ?? "";
+
+            foreach (ProductType t in ProdTypeCB.Items)
+                if (t.Id == p.ProductTypeId) { ProdTypeCB.SelectedItem = t; break; }
+
+            foreach (Manufacturer m in ProdManCB.Items)
+                if (m.Id == p.ManufacturerId) { ProdManCB.SelectedItem = m; break; }
+        }
+
+        private bool ReadProductForm(out string name, out decimal price, out int discount, out decimal rating, out ProductType type, out Manufacturer man)
+        {
+            name = ProdNameTBX.Text.Trim();
+            type = ProdTypeCB.SelectedItem as ProductType;
+            man = ProdManCB.SelectedItem as Manufacturer;
+            price = 0; discount = 0; rating = 5;
+
+            if (string.IsNullOrEmpty(name) || type == null || man == null)
+            {
+                MessageBox.Show("Заполните название, тип и производителя.");
+                return false;
+            }
+            if (!Core.TryParseDecimal(ProdPriceTBX.Text, out price) || price < 0)
+            {
+                MessageBox.Show("Некорректная цена.");
+                return false;
+            }
+            if (!int.TryParse(ProdDiscountTBX.Text.Trim(), out discount) || discount < 0 || discount > 99)
+            {
+                MessageBox.Show("Скидка должна быть от 0 до 99 (0 — убрать скидку).");
+                return false;
+            }
+            if (!Core.TryParseDecimal(ProdRatingTBX.Text, out rating) || rating < 0 || rating > 5)
+            {
+                MessageBox.Show("Оценка должна быть от 0 до 5.");
+                return false;
+            }
+            return true;
+        }
+
+        private void AddProductBTN_Click(object sender, RoutedEventArgs e)
+        {
+            if (!ReadProductForm(out string name, out decimal price, out int discount, out decimal rating, out ProductType type, out Manufacturer man))
+                return;
+
+            Core.Context.Set<Product>().Add(new Product
+            {
+                Name = name,
+                Description = ProdDescTBX.Text.Trim(),
+                Price = price,
+                DiscountPercent = discount,
+                Rating = rating,
+                ProductTypeId = type.Id,
+                ManufacturerId = man.Id,
+                IsFrozen = false
+            });
+            Core.Context.SaveChanges();
+
+            MessageBox.Show("Товар добавлен!");
+            LoadAll();
+        }
+
+        private void EditProductBTN_Click(object sender, RoutedEventArgs e)
+        {
+            var view = ProductsDG.SelectedItem as ProductView;
+            if (view == null)
+            {
+                MessageBox.Show("Выберите товар.");
+                return;
+            }
+            if (!ReadProductForm(out string name, out decimal price, out int discount, out decimal rating, out ProductType type, out Manufacturer man))
+                return;
+
+            var p = view.Source;
+            p.Name = name;
+            p.Description = ProdDescTBX.Text.Trim();
+            p.Price = price;
+            p.DiscountPercent = discount;
+            p.Rating = rating;
+            p.ProductTypeId = type.Id;
+            p.ManufacturerId = man.Id;
+            Core.Context.SaveChanges();
+
+            MessageBox.Show("Товар обновлён!");
+            LoadAll();
+        }
+
+        private void ToggleFreezeProductBTN_Click(object sender, RoutedEventArgs e)
+        {
+            var view = ProductsDG.SelectedItem as ProductView;
+            if (view == null)
+            {
+                MessageBox.Show("Выберите товар.");
+                return;
+            }
+
+            view.Source.IsFrozen = !view.Source.IsFrozen;
+            Core.Context.SaveChanges();
+            LoadAll();
+        }
+
+        private void DeleteProductBTN_Click(object sender, RoutedEventArgs e)
+        {
+            var view = ProductsDG.SelectedItem as ProductView;
+            if (view == null)
+            {
+                MessageBox.Show("Выберите товар.");
+                return;
+            }
+
+            try
+            {
+                Core.Context.Set<Product>().Remove(view.Source);
+                Core.Context.SaveChanges();
+                LoadAll();
+            }
+            catch
+            {
+                Core.Context.Entry(view.Source).State = EntityState.Unchanged;
+                MessageBox.Show("Товар есть в заказах — удалить нельзя, используйте заморозку.");
+            }
+        }
+
+        private void ManufacturersDG_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            var m = ManufacturersDG.SelectedItem as Manufacturer;
+            if (m != null) ManNameTBX.Text = m.Name;
+        }
+
+        private void AddManBTN_Click(object sender, RoutedEventArgs e)
+        {
+            string name = ManNameTBX.Text.Trim();
+            if (string.IsNullOrEmpty(name)) return;
+
+            Core.Context.Set<Manufacturer>().Add(new Manufacturer { Name = name });
+            Core.Context.SaveChanges();
+            ManNameTBX.Clear();
+            LoadAll();
+        }
+
+        private void EditManBTN_Click(object sender, RoutedEventArgs e)
+        {
+            var selected = ManufacturersDG.SelectedItem as Manufacturer;
+            string name = ManNameTBX.Text.Trim();
+            if (selected == null || string.IsNullOrEmpty(name)) return;
+
+            selected.Name = name;
+            Core.Context.SaveChanges();
+            LoadAll();
+        }
+
+        private void ProductTypesDG_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            var t = ProductTypesDG.SelectedItem as ProductType;
+            if (t != null) PTypeNameTBX.Text = t.Name;
+        }
+
+        private void AddPTypeBTN_Click(object sender, RoutedEventArgs e)
+        {
+            string name = PTypeNameTBX.Text.Trim();
+            if (string.IsNullOrEmpty(name)) return;
+
+            Core.Context.Set<ProductType>().Add(new ProductType { Name = name });
+            Core.Context.SaveChanges();
+            PTypeNameTBX.Clear();
+            LoadAll();
+        }
+
+        private void EditPTypeBTN_Click(object sender, RoutedEventArgs e)
+        {
+            var selected = ProductTypesDG.SelectedItem as ProductType;
+            string name = PTypeNameTBX.Text.Trim();
+            if (selected == null || string.IsNullOrEmpty(name)) return;
+
+            selected.Name = name;
+            Core.Context.SaveChanges();
+            LoadAll();
+        }
+
+        private void ServiceTypesDG_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            var s = ServiceTypesDG.SelectedItem as ServiceType;
+            if (s == null) return;
+            ServiceNameTBX.Text = s.Name;
+            ServicePriceTBX.Text = s.Price.ToString();
+        }
+
+        private void AddServiceBTN_Click(object sender, RoutedEventArgs e)
+        {
+            string name = ServiceNameTBX.Text.Trim();
+            if (string.IsNullOrEmpty(name) || !Core.TryParseDecimal(ServicePriceTBX.Text, out decimal price))
+            {
+                MessageBox.Show("Введите корректные название и цену услуги.");
+                return;
+            }
+
+            Core.Context.Set<ServiceType>().Add(new ServiceType { Name = name, Price = price });
+            Core.Context.SaveChanges();
+            ServiceNameTBX.Clear();
+            ServicePriceTBX.Clear();
+            LoadAll();
+        }
+
+        private void EditServiceBTN_Click(object sender, RoutedEventArgs e)
+        {
+            var selected = ServiceTypesDG.SelectedItem as ServiceType;
+            string name = ServiceNameTBX.Text.Trim();
+            if (selected == null || string.IsNullOrEmpty(name) || !Core.TryParseDecimal(ServicePriceTBX.Text, out decimal price))
+            {
+                MessageBox.Show("Выберите услугу и введите корректные данные.");
+                return;
+            }
+
+            selected.Name = name;
+            selected.Price = price;
+            Core.Context.SaveChanges();
+            LoadAll();
+        }
+
+        private void BackBTN_Click(object sender, RoutedEventArgs e)
+        {
+            if (NavigationService != null && NavigationService.CanGoBack)
+                NavigationService.GoBack();
+        }
+    }
+}
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Pages\MasterAppointmentDetailsPage.xaml ===
+<Page x:Class="ISIP324_GorbachevE.Pages.MasterAppointmentDetailsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:ISIP324_GorbachevE.Pages"
+      mc:Ignorable="d" 
+      d:DesignHeight="450" d:DesignWidth="800"
+      Title="MasterAppointmentDetailsPage">
+
+    <Grid>
+        
+    </Grid>
+</Page>
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Pages\MasterAppointmentDetailsPage.xaml.cs ===
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Navigation;
+using System.Windows.Shapes;
+
+namespace ISIP324_GorbachevE.Pages
+{
+    /// <summary>
+    /// Логика взаимодействия для MasterAppointmentDetailsPage.xaml
+    /// </summary>
+    public partial class MasterAppointmentDetailsPage : Page
+    {
+        public MasterAppointmentDetailsPage()
+        {
+            InitializeComponent();
+        }
+    }
+}
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Pages\MasterPage.xaml ===
+<Page x:Class="ISIP324_GorbachevE.Pages.MasterPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:ISIP324_GorbachevE.Pages"
+      mc:Ignorable="d" 
+      d:DesignHeight="450" d:DesignWidth="800"
+      Title="MasterPage" Loaded="Page_Loaded">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Button x:Name="BackBTN" Content="Назад" Click="BackBTN_Click" Grid.Column="0"/>
+                <TextBlock x:Name="HeaderTB" Text="Кабинет мастера" Style="{StaticResource HTBlS}" Grid.Column="1"/>
+            </Grid>
+
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Grid Grid.Column="0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Записи ко мне:" Grid.Row="0"/>
+                    <ListBox x:Name="AppointmentsLB" Grid.Row="1" SelectionChanged="AppointmentsLB_SelectionChanged" HorizontalContentAlignment="Stretch">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderThickness="1">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding DateText}"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding TimeText}"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding ServiceName}" TextWrapping="Wrap"/>
+                                        <TextBlock Grid.Column="3" Text="{Binding StatusName}"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+
+                <Grid Grid.Column="1">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Мои услуги:" Grid.Row="0"/>
+                    <ListBox x:Name="ServicesLB" Grid.Row="1">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <CheckBox IsChecked="{Binding IsSelected}"/>
+                                    <TextBlock Text="{Binding Service.Name}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <Button x:Name="SaveServicesBTN" Content="Сохранить" Click="SaveServicesBTN_Click" Grid.Row="2"/>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Page>
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Pages\MasterPage.xaml.cs ===
+using ISIP324_GorbachevE.Models;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Navigation;
+using System.Windows.Shapes;
+
+namespace ISIP324_GorbachevE.Pages
+{
+    public class MasterServiceCheckItem
+    {
+        public ServiceType Service { get; set; }
+        public bool IsSelected { get; set; }
+    }
+
+    public partial class MasterPage : Page
+    {
+        private List<MasterServiceCheckItem> serviceItems = new List<MasterServiceCheckItem>();
+
+        public MasterPage()
+        {
+            InitializeComponent();
+        }
+
+        private void Page_Loaded(object sender, RoutedEventArgs e)
+        {
+            if (!Core.IsMaster)
+            {
+                MessageBox.Show("Доступно только для мастера.");
+                if (NavigationService != null && NavigationService.CanGoBack)
+                    NavigationService.GoBack();
+                return;
+            }
+
+            HeaderTB.Text = $"Мастер: {Core.CurrentUser.FullName}";
+            LoadData();
+        }
+
+        private void LoadData()
+        {
+            int masterId = Core.CurrentUser.Id;
+            var allServices = Core.Context.Set<ServiceType>().OrderBy(s => s.Name).ToList();
+            var statuses = Core.Context.Set<AppointmentStatus>().ToList();
+
+            var apps = Core.Context.Set<Appointment>()
+                .Where(a => a.MasterUserId == masterId)
+                .OrderBy(a => a.AppointmentDateTime)
+                .ToList();
+
+            AppointmentsLB.SelectedItem = null;
+            AppointmentsLB.ItemsSource = apps.Select(a => new AppointmentView
+            {
+                Id = a.Id,
+                Source = a,
+                ServiceName = allServices.FirstOrDefault(s => s.Id == a.ServiceTypeId)?.Name,
+                StatusName = statuses.FirstOrDefault(s => s.Id == a.AppointmentStatusId)?.Name
+            }).ToList();
+
+            var myServiceIds = Core.Context.Set<MasterService>()
+                .Where(ms => ms.UserId == masterId)
+                .Select(ms => ms.ServiceTypeId)
+                .ToList();
+
+            serviceItems = allServices.Select(s => new MasterServiceCheckItem
+            {
+                Service = s,
+                IsSelected = myServiceIds.Contains(s.Id)
+            }).ToList();
+
+            ServicesLB.ItemsSource = serviceItems;
+        }
+
+        private void AppointmentsLB_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            var app = AppointmentsLB.SelectedItem as AppointmentView;
+            if (app == null) return;
+
+            AppointmentsLB.SelectedItem = null;
+            NavigationService.Navigate(new AppointmentDetailsPage(app.Id));
+        }
+
+        private void SaveServicesBTN_Click(object sender, RoutedEventArgs e)
+        {
+            int masterId = Core.CurrentUser.Id;
+            var existing = Core.Context.Set<MasterService>().Where(ms => ms.UserId == masterId).ToList();
+            Core.Context.Set<MasterService>().RemoveRange(existing);
+            Core.Context.SaveChanges();
+
+            foreach (var item in serviceItems.Where(x => x.IsSelected))
+            {
+                Core.Context.Set<MasterService>().Add(new MasterService
+                {
+                    UserId = masterId,
+                    ServiceTypeId = item.Service.Id
+                });
+            }
+            Core.Context.SaveChanges();
+
+            MessageBox.Show("Список услуг обновлён!");
+        }
+
+        private void BackBTN_Click(object sender, RoutedEventArgs e)
+        {
+            if (NavigationService != null && NavigationService.CanGoBack)
+                NavigationService.GoBack();
+        }
+    }
+}
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Pages\ProductsPage.xaml ===
+<Page x:Class="ISIP324_GorbachevE.Pages.ProductPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:ISIP324_GorbachevE.Pages"
+      mc:Ignorable="d" 
+      d:DesignHeight="450" d:DesignWidth="800"
+      Title="ProductPage" Loaded="Page_Loaded">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Button x:Name="BackBTN" Content="Назад" Click="BackBTN_Click" Grid.Column="0"/>
+                <TextBlock Text="Магазин косметики" Style="{StaticResource HTBlS}" Grid.Column="1"/>
+                <Button x:Name="CartBTN" Content="Корзина" Click="CartBTN_Click" Grid.Column="2"/>
+            </Grid>
+
+            <WrapPanel Grid.Row="1" HorizontalAlignment="Center">
+                <TextBlock Text="Поиск:"/>
+                <TextBox x:Name="SearchTBX" TextChanged="Filter_Changed"/>
+                <TextBlock Text="Тип:"/>
+                <ComboBox x:Name="ProductTypeCB" DisplayMemberPath="Name" SelectionChanged="Filter_Changed"/>
+                <TextBlock Text="Производитель:"/>
+                <ComboBox x:Name="ManufacturerCB" DisplayMemberPath="Name" SelectionChanged="Filter_Changed"/>
+                <TextBlock Text="Оценка:"/>
+                <ComboBox x:Name="RatingSortCB" SelectionChanged="Filter_Changed">
+                    <ComboBoxItem Content="Без сортировки"/>
+                    <ComboBoxItem Content="По убыванию"/>
+                    <ComboBoxItem Content="По возрастанию"/>
+                </ComboBox>
+            </WrapPanel>
+
+            <ListBox x:Name="ProductsLB" Grid.Row="2" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel/>
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Border BorderThickness="1" Width="300">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasBigDiscount}" Value="True">
+                                            <Setter Property="Background" Value="LightGreen"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <StackPanel>
+                                <TextBlock Text="{Binding Name}" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding ProductTypeName}"/>
+                                <TextBlock Text="{Binding ManufacturerName}"/>
+                                <TextBlock Text="{Binding PriceText}" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding Rating, StringFormat=Оценка: {0:F2}}"/>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <Button Content="Подробнее" Click="DetailsBTN_Click"/>
+                                    <Button Content="В корзину" IsEnabled="{Binding CanAddToCart}" Click="AddToCartBTN_Click"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Grid>
+    </Page>
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Pages\ProductsPage.xaml.cs ===
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Navigation;
+using System.Windows.Shapes;
+
+    namespace ISIP324_GorbachevE.Pages
+    {
+        public partial class ProductsPage : Page
+        {
+            private bool isLoading;
+
+            public ProductsPage()
+            {
+                InitializeComponent();
+            }
+
+            private void Page_Loaded(object sender, RoutedEventArgs e)
+            {
+                CartBTN.Visibility = Core.IsAuthorized ? Visibility.Visible : Visibility.Collapsed;
+                LoadFilters();
+                LoadProducts();
+            }
+
+            private void LoadFilters()
+            {
+                isLoading = true;
+                var types = Core.Context.Set<ProductType>().OrderBy(t => t.Name).ToList();
+                types.Insert(0, new ProductType { Id = 0, Name = "Все типы" });
+                ProductTypeCB.ItemsSource = types;
+                ProductTypeCB.SelectedIndex = 0;
+
+                var manufacturers = Core.Context.Set<Manufacturer>().OrderBy(m => m.Name).ToList();
+                manufacturers.Insert(0, new Manufacturer { Id = 0, Name = "Все производители" });
+                ManufacturerCB.ItemsSource = manufacturers;
+                ManufacturerCB.SelectedIndex = 0;
+
+                RatingSortCB.SelectedIndex = 0;
+                isLoading = false;
+            }
+
+            private void LoadProducts()
+            {
+                if (isLoading || SearchTBX == null || ProductsLB == null) return;
+
+                string search = SearchTBX.Text.Trim().ToLower();
+                int typeId = (ProductTypeCB.SelectedItem as ProductType)?.Id ?? 0;
+                int manId = (ManufacturerCB.SelectedItem as Manufacturer)?.Id ?? 0;
+
+                var types = Core.Context.Set<ProductType>().ToList();
+                var mans = Core.Context.Set<Manufacturer>().ToList();
+                var list = Core.Context.Set<Product>().Where(p => !p.IsFrozen).ToList();
+
+                if (!string.IsNullOrEmpty(search))
+                    list = list.Where(p => p.Name.ToLower().Contains(search)).ToList();
+
+                if (typeId > 0)
+                    list = list.Where(p => p.ProductTypeId == typeId).ToList();
+
+                if (manId > 0)
+                    list = list.Where(p => p.ManufacturerId == manId).ToList();
+
+                switch (RatingSortCB.SelectedIndex)
+                {
+                    case 1: list = list.OrderByDescending(p => p.Rating).ToList(); break;
+                    case 2: list = list.OrderBy(p => p.Rating).ToList(); break;
+                    default: list = list.OrderBy(p => p.Name).ToList(); break;
+                }
+
+                ProductsLB.ItemsSource = list.Select(p => new ProductView
+                {
+                    Source = p,
+                    ProductTypeName = types.FirstOrDefault(t => t.Id == p.ProductTypeId)?.Name,
+                    ManufacturerName = mans.FirstOrDefault(m => m.Id == p.ManufacturerId)?.Name
+                }).ToList();
+            }
+
+            private void Filter_Changed(object sender, RoutedEventArgs e)
+            {
+                LoadProducts();
+            }
+
+            private void DetailsBTN_Click(object sender, RoutedEventArgs e)
+            {
+                var item = (sender as Button)?.DataContext as ProductView;
+                if (item == null) return;
+
+                var win = new ProductDetailsWindow(item);
+                win.ShowDialog();
+            }
+
+            private void AddToCartBTN_Click(object sender, RoutedEventArgs e)
+            {
+                if (!Core.IsAuthorized)
+                {
+                    MessageBox.Show("Добавление в корзину доступно только после авторизации.");
+                    return;
+                }
+
+                var item = (sender as Button)?.DataContext as ProductView;
+                if (item == null) return;
+
+                Core.AddToCart(item.Source);
+                MessageBox.Show($"Товар «{item.Name}» добавлен в корзину.");
+            }
+
+            private void CartBTN_Click(object sender, RoutedEventArgs e)
+            {
+                if (!Core.IsAuthorized)
+                {
+                    MessageBox.Show("Корзина доступна только после авторизации.");
+                    return;
+                }
+                NavigationService.Navigate(new CartPage());
+            }
+
+            private void BackBTN_Click(object sender, RoutedEventArgs e)
+            {
+                if (NavigationService != null && NavigationService.CanGoBack)
+                    NavigationService.GoBack();
+            }
+        }
+    }
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Pages\SelectedAppointmentPage.xaml ===
+<Page x:Class="ISIP324_GorbachevE.Pages.SelectedAppointmentPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:ISIP324_GorbachevE.Pages"
+      mc:Ignorable="d" 
+      d:DesignHeight="450" d:DesignWidth="800"
+      Title="SelectedAppointmentPage" Loaded="Page_Loaded">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Button x:Name="BackBTN" Content="Назад" Click="BackBTN_Click" Grid.Column="0"/>
+                <TextBlock Text="Оформление записи" Style="{StaticResource HTBlS}" Grid.Column="1"/>
+            </Grid>
+
+            <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <TextBlock x:Name="ServiceTB"/>
+                <TextBlock x:Name="MasterTB"/>
+                <TextBlock x:Name="DateTB"/>
+                <TextBlock Text="Способ оплаты:"/>
+                <ComboBox x:Name="PaymentMethodCB" DisplayMemberPath="Name"/>
+                <TextBlock Text="Комментарий (необязательно):"/>
+                <TextBox x:Name="CommentTBX" TextWrapping="Wrap"/>
+                <Button x:Name="ConfirmBTN" Content="Записаться" Click="ConfirmBTN_Click"/>
+            </StackPanel>
+        </Grid>
+    </Page>
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Pages\SelectedAppointmentPage.xaml.cs ===
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Navigation;
+using System.Windows.Shapes;
+
+
+    namespace ISIP324_GorbachevE.Pages
+    {
+        public partial class SelectedAppointmentPage : Page
+        {
+            private int appointmentId;
+            private Appointment currentAppointment;
+            private string masterName;
+            private string serviceName;
+
+            public SelectedAppointmentPage(int appId)
+            {
+                appointmentId = appId;
+                InitializeComponent();
+            }
+
+            private void Page_Loaded(object sender, RoutedEventArgs e)
+            {
+                currentAppointment = Core.Context.Set<Appointment>().FirstOrDefault(a => a.Id == appointmentId);
+                if (currentAppointment == null)
+                {
+                    MessageBox.Show("Запись не найдена.");
+                    NavigationService.GoBack();
+                    return;
+                }
+
+                var master = Core.Context.Set<User>().FirstOrDefault(u => u.Id == currentAppointment.MasterUserId);
+                var service = Core.Context.Set<ServiceType>().FirstOrDefault(s => s.Id == currentAppointment.ServiceTypeId);
+                masterName = master?.FullName;
+                serviceName = service?.Name;
+
+                ServiceTB.Text = $"Услуга: {serviceName} ({service?.Price:F2} ₽)";
+                MasterTB.Text = $"Мастер: {masterName}";
+                DateTB.Text = $"Дата и время: {currentAppointment.AppointmentDateTime:dd.MM.yyyy HH:mm}";
+
+                PaymentMethodCB.ItemsSource = Core.Context.Set<PaymentMethod>().ToList();
+                PaymentMethodCB.SelectedIndex = 0;
+            }
+
+            private void ConfirmBTN_Click(object sender, RoutedEventArgs e)
+            {
+                var payment = PaymentMethodCB.SelectedItem as PaymentMethod;
+                if (payment == null)
+                {
+                    MessageBox.Show("Выберите способ оплаты.");
+                    return;
+                }
+
+                var answer = MessageBox.Show(
+                    $"Подтвердить запись на «{serviceName}» к мастеру {masterName} на {currentAppointment.AppointmentDateTime:dd.MM.yyyy HH:mm}?",
+                    "Подтверждение записи",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Question);
+
+                if (answer != MessageBoxResult.Yes) return;
+
+                if (currentAppointment.ClientUserId != null || currentAppointment.AppointmentStatusId != 1)
+                {
+                    MessageBox.Show("Это окно уже занято.");
+                    NavigationService.GoBack();
+                    return;
+                }
+
+                currentAppointment.ClientUserId = Core.CurrentUser.Id;
+                currentAppointment.PaymentMethodId = payment.Id;
+                currentAppointment.Comment = string.IsNullOrWhiteSpace(CommentTBX.Text) ? null : CommentTBX.Text.Trim();
+                currentAppointment.AppointmentStatusId = 2; // Записан
+                Core.Context.SaveChanges();
+
+                MessageBox.Show("Вы успешно записаны!");
+                NavigationService.Navigate(new StartPage());
+            }
+
+            private void BackBTN_Click(object sender, RoutedEventArgs e)
+            {
+                if (NavigationService != null && NavigationService.CanGoBack)
+                    NavigationService.GoBack();
+            }
+        }
+    }
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Pages\StartPage.xaml ===
+<Page x:Class="ISIP324_GorbachevE.Pages.StartPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:ISIP324_GorbachevE.Pages"
+      mc:Ignorable="d" 
+      d:DesignHeight="450" d:DesignWidth="800"
+      Title="StartPage" Loaded="Page_Loaded">
+    <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Button x:Name="BackBTN" Content="Назад" Click="BackBTN_Click" Grid.Column="0"/>
+                <TextBlock Text="Космическая ложа" Style="{StaticResource HTBlS}" Grid.Column="1"/>
+                <StackPanel Orientation="Horizontal" Grid.Column="2">
+                    <Button x:Name="ProductsBTN" Content="Товары" Click="ProductsBTN_Click"/>
+                    <Button x:Name="AccountBTN" Content="Аккаунт" Click="AccountBTN_Click"/>
+                    <Button x:Name="LoginBTN" Content="Войти" Click="LoginBTN_Click"/>
+                </StackPanel>
+            </Grid>
+
+            <TextBlock x:Name="UserInfoTB" Grid.Row="1"/>
+
+            <WrapPanel Grid.Row="2" HorizontalAlignment="Center">
+                <TextBlock Text="Услуга:"/>
+                <ComboBox x:Name="ServiceTypeCB" DisplayMemberPath="Name" SelectionChanged="Filter_Changed"/>
+                <TextBlock Text="Мастер:"/>
+                <ComboBox x:Name="MasterCB" DisplayMemberPath="FullName" SelectionChanged="Filter_Changed"/>
+                <Button x:Name="ResetFilterBTN" Content="Сбросить" Click="ResetFilterBTN_Click"/>
+            </WrapPanel>
+
+            <ListBox x:Name="MastersLB" Grid.Row="3" HorizontalContentAlignment="Stretch">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Border BorderThickness="1">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="{Binding Master.FullName}"/>
+                                    <TextBlock Text="{Binding ServicesSummary}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <ComboBox Grid.Column="1"
+                                      ItemsSource="{Binding Services}"
+                                      SelectedItem="{Binding SelectedService}"
+                                      DisplayMemberPath="Name"/>
+                                <Button Grid.Column="2" Content="Записи" Click="ShowAppointments_Click"/>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Grid>
+    </Page>
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Pages\StartPage.xaml.cs ===
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Navigation;
+using System.Windows.Shapes;
+
+namespace ISIP324_GorbachevE.Pages
+{
+    public partial class StartPage : Page
+    {
+        private bool isLoading;
+
+        public StartPage()
+        {
+            InitializeComponent();
+        }
+
+        private void Page_Loaded(object sender, RoutedEventArgs e)
+        {
+            BackBTN.IsEnabled = NavigationService != null && NavigationService.CanGoBack;
+            UpdateAuthUI();
+            LoadFilters();
+            LoadMasters();
+        }
+
+        private void UpdateAuthUI()
+        {
+            if (Core.IsAuthorized)
+            {
+                var role = Core.Context.Set<Role>().FirstOrDefault(r => r.Id == Core.CurrentUser.RoleId);
+                UserInfoTB.Text = $"Вы вошли как: {Core.CurrentUser.FullName} ({role?.Name})";
+                LoginBTN.Content = "Выйти";
+                AccountBTN.Visibility = Visibility.Visible;
+
+                if (Core.IsClient) AccountBTN.Content = "Аккаунт";
+                else if (Core.IsMaster) AccountBTN.Content = "Мастер";
+                else if (Core.IsManager) AccountBTN.Content = "Менеджер";
+                else if (Core.IsAdmin) AccountBTN.Content = "Админ";
+            }
+            else
+            {
+                UserInfoTB.Text = "Гость";
+                LoginBTN.Content = "Войти";
+                AccountBTN.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private void LoadFilters()
+        {
+            isLoading = true;
+            var services = Core.Context.Set<ServiceType>().OrderBy(s => s.Name).ToList();
+            services.Insert(0, new ServiceType { Id = 0, Name = "Все услуги" });
+            ServiceTypeCB.ItemsSource = services;
+            ServiceTypeCB.SelectedIndex = 0;
+
+            var masters = Core.Context.Set<User>().Where(u => u.RoleId == 2 && !u.IsFrozen).OrderBy(u => u.FullName).ToList();
+            masters.Insert(0, new User { Id = 0, FullName = "Все мастера" });
+            MasterCB.ItemsSource = masters;
+            MasterCB.SelectedIndex = 0;
+            isLoading = false;
+        }
+
+        private void LoadMasters()
+        {
+            if (isLoading) return;
+
+            int serviceId = (ServiceTypeCB.SelectedItem as ServiceType)?.Id ?? 0;
+            int masterId = (MasterCB.SelectedItem as User)?.Id ?? 0;
+
+            var masters = Core.Context.Set<User>().Where(u => u.RoleId == 2 && !u.IsFrozen).OrderBy(u => u.FullName).ToList();
+            var masterServices = Core.Context.Set<MasterService>().ToList();
+            var allServices = Core.Context.Set<ServiceType>().ToList();
+
+            if (masterId > 0)
+                masters = masters.Where(m => m.Id == masterId).ToList();
+
+            var cards = new List<MasterCardItem>();
+            foreach (var m in masters)
+            {
+                var ids = masterServices.Where(ms => ms.UserId == m.Id).Select(ms => ms.ServiceTypeId).ToList();
+                if (serviceId > 0 && !ids.Contains(serviceId)) continue;
+
+                var mServices = allServices.Where(s => ids.Contains(s.Id)).OrderBy(s => s.Name).ToList();
+                if (mServices.Count == 0) continue;
+
+                ServiceType preselected = serviceId > 0
+                    ? mServices.FirstOrDefault(s => s.Id == serviceId)
+                    : mServices.First();
+
+                cards.Add(new MasterCardItem
+                {
+                    Master = m,
+                    Services = mServices,
+                    SelectedService = preselected
+                });
+            }
+
+            MastersLB.ItemsSource = cards;
+        }
+
+        private void Filter_Changed(object sender, SelectionChangedEventArgs e)
+        {
+            LoadMasters();
+        }
+
+        private void ResetFilterBTN_Click(object sender, RoutedEventArgs e)
+        {
+            isLoading = true;
+            ServiceTypeCB.SelectedIndex = 0;
+            MasterCB.SelectedIndex = 0;
+            isLoading = false;
+            LoadMasters();
+        }
+
+        private void ShowAppointments_Click(object sender, RoutedEventArgs e)
+        {
+            var card = (sender as Button)?.DataContext as MasterCardItem;
+            if (card == null || card.SelectedService == null)
+            {
+                MessageBox.Show("Выберите услугу у мастера.");
+                return;
+            }
+            NavigationService.Navigate(new AppointmentsPage(card.Master.Id, card.SelectedService.Id));
+        }
+
+        private void LoginBTN_Click(object sender, RoutedEventArgs e)
+        {
+            if (Core.IsAuthorized)
+            {
+                Core.Logout();
+                UpdateAuthUI();
+            }
+            else
+            {
+                NavigationService.Navigate(new LoginPage());
+            }
+        }
+
+        private void AccountBTN_Click(object sender, RoutedEventArgs e)
+        {
+            if (!Core.IsAuthorized) return;
+
+            if (Core.IsClient) NavigationService.Navigate(new AccountPage());
+            else if (Core.IsMaster) NavigationService.Navigate(new MasterPage());
+            else if (Core.IsManager) NavigationService.Navigate(new ManagerPage());
+            else if (Core.IsAdmin) NavigationService.Navigate(new AdminPage());
+        }
+
+        private void ProductsBTN_Click(object sender, RoutedEventArgs e)
+        {
+            NavigationService.Navigate(new ProductsPage());
+        }
+
+        private void BackBTN_Click(object sender, RoutedEventArgs e)
+        {
+            if (NavigationService != null && NavigationService.CanGoBack)
+                NavigationService.GoBack();
+        }
+    }
+}
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Properties\AssemblyInfo.cs ===
+using System.Reflection;
+using System.Resources;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+using System.Windows;
+
+// Общие сведения об этой сборке предоставляются следующим набором
+// набор атрибутов. Измените значения этих атрибутов, чтобы изменить сведения,
+// связанные со сборкой.
+[assembly: AssemblyTitle("ISIP324_GorbachevE")]
+[assembly: AssemblyDescription("")]
+[assembly: AssemblyConfiguration("")]
+[assembly: AssemblyCompany("")]
+[assembly: AssemblyProduct("ISIP324_GorbachevE")]
+[assembly: AssemblyCopyright("Copyright ©  2026")]
+[assembly: AssemblyTrademark("")]
+[assembly: AssemblyCulture("")]
+
+// Установка значения False для параметра ComVisible делает типы в этой сборке невидимыми
+// для компонентов COM. Если необходимо обратиться к типу в этой сборке через
+// из модели COM, установите атрибут ComVisible для этого типа в значение true.
+[assembly: ComVisible(false)]
+
+//Чтобы начать создание локализуемых приложений, задайте
+//<UICulture>CultureYouAreCodingWith</UICulture> в файле .csproj
+//в <PropertyGroup>. Например, при использовании английского (США)
+//в своих исходных файлах установите <UICulture> в en-US.  Затем отмените преобразование в комментарий
+//атрибута NeutralResourceLanguage ниже.  Обновите "en-US" в
+//строка внизу для обеспечения соответствия настройки UICulture в файле проекта.
+
+//[assembly: NeutralResourcesLanguage("en-US", UltimateResourceFallbackLocation.Satellite)]
+
+
+[assembly: ThemeInfo(
+    ResourceDictionaryLocation.None, //где расположены словари ресурсов по конкретным тематикам
+                                     //(используется, если ресурс не найден на странице,
+                                     // или в словарях ресурсов приложения)
+    ResourceDictionaryLocation.SourceAssembly //где расположен словарь универсальных ресурсов
+                                              //(используется, если ресурс не найден на странице,
+                                              // в приложении или в каких-либо словарях ресурсов для конкретной темы)
+)]
+
+
+// Сведения о версии для сборки включают четыре следующих значения:
+//
+//      Основной номер версии
+//      Дополнительный номер версии
+//      Номер сборки
+//      Номер редакции
+//
+[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyFileVersion("1.0.0.0")]
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Properties\Resources.Designer.cs ===
+//------------------------------------------------------------------------------
+// <auto-generated>
+//     Этот код был создан программным средством.
+//     Версия среды выполнения: 4.0.30319.42000
+//
+//     Изменения в этом файле могут привести к неправильному поведению и будут утрачены, если
+//     код создан повторно.
+// </auto-generated>
+//------------------------------------------------------------------------------
+
+namespace ISIP324_GorbachevE.Properties
+{
+
+
+    /// <summary>
+    ///   Класс ресурсов со строгим типом для поиска локализованных строк и пр.
+    /// </summary>
+    // Этот класс был автоматически создан при помощи StronglyTypedResourceBuilder
+    // класс с помощью таких средств, как ResGen или Visual Studio.
+    // Для добавления или удаления члена измените файл .ResX, а затем перезапустите ResGen
+    // с параметром /str или заново постройте свой VS-проект.
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "4.0.0.0")]
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+    [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
+    internal class Resources
+    {
+
+        private static global::System.Resources.ResourceManager resourceMan;
+
+        private static global::System.Globalization.CultureInfo resourceCulture;
+
+        [global::System.Diagnostics.CodeAnalysis.SuppressMessageAttribute("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
+        internal Resources()
+        {
+        }
+
+        /// <summary>
+        ///   Возврат кэшированного экземпляра ResourceManager, используемого этим классом.
+        /// </summary>
+        [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Advanced)]
+        internal static global::System.Resources.ResourceManager ResourceManager
+        {
+            get
+            {
+                if ((resourceMan == null))
+                {
+                    global::System.Resources.ResourceManager temp = new global::System.Resources.ResourceManager("ISIP324_GorbachevE.Properties.Resources", typeof(Resources).Assembly);
+                    resourceMan = temp;
+                }
+                return resourceMan;
+            }
+        }
+
+        /// <summary>
+        ///   Переопределяет свойство CurrentUICulture текущего потока для всех
+        ///   подстановки ресурсов с помощью этого класса ресурсов со строгим типом.
+        /// </summary>
+        [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Advanced)]
+        internal static global::System.Globalization.CultureInfo Culture
+        {
+            get
+            {
+                return resourceCulture;
+            }
+            set
+            {
+                resourceCulture = value;
+            }
+        }
+    }
+}
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Properties\Settings.Designer.cs ===
+//------------------------------------------------------------------------------
+// <auto-generated>
+//     This code was generated by a tool.
+//     Runtime Version:4.0.30319.42000
+//
+//     Changes to this file may cause incorrect behavior and will be lost if
+//     the code is regenerated.
+// </auto-generated>
+//------------------------------------------------------------------------------
+
+namespace ISIP324_GorbachevE.Properties
+{
+
+
+    [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.VisualStudio.Editors.SettingsDesigner.SettingsSingleFileGenerator", "11.0.0.0")]
+    internal sealed partial class Settings : global::System.Configuration.ApplicationSettingsBase
+    {
+
+        private static Settings defaultInstance = ((Settings)(global::System.Configuration.ApplicationSettingsBase.Synchronized(new Settings())));
+
+        public static Settings Default
+        {
+            get
+            {
+                return defaultInstance;
+            }
+        }
+    }
+}
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Styles\Styles.xaml ===
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Style x:Key="HTBlS" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="30"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="Foreground" Value="Black"/>
+        <Setter Property="Margin" Value="0,0,0,12"/>
+        <Setter Property="TextAlignment" Value="Center"/>
+    </Style>
+    <Style x:Key="BTBlS" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="20"/>
+        <Setter Property="Foreground" Value="Black"/>
+        <Setter Property="Margin" Value="5"/>
+        <Setter Property="TextAlignment" Value="Center"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style x:Key="TBxS" TargetType="TextBox">
+        <Setter Property="BorderThickness" Value="2"/>
+        <Setter Property="BorderBrush" Value="BlueViolet"/>
+        <Setter Property="Width" Value="150"/>
+        <Setter Property="Padding" Value="4"/>
+        <Setter Property="Margin" Value="10"/>
+        <Setter Property="TextAlignment" Value="Center"/>
+    </Style>
+    <Style x:Key="BS" TargetType="Button">
+        <Setter Property="BorderThickness" Value="2"/>
+        <Setter Property="BorderBrush" Value="BlueViolet"/>
+        <Setter Property="MaxWidth" Value="150"/>
+        <Setter Property="Padding" Value="4"/>
+        <Setter Property="Margin" Value="10"/>
+        <Setter Property="Height" Value="33"/>
+        <Setter Property="Cursor" Value="IBeam"/>
+    </Style>
+    <Style x:Key="RBS" TargetType="RadioButton">
+        <Setter Property="BorderThickness" Value="2"/>
+        <Setter Property="BorderBrush" Value="BlueViolet"/>
+        <Setter Property="MaxWidth" Value="150"/>
+        <Setter Property="Padding" Value="4"/>
+        <Setter Property="Height" Value="33"/>
+        <Setter Property="Cursor" Value="IBeam"/>
+    </Style>
+    <Style x:Key="CBS" TargetType="CheckBox">
+        <Setter Property="BorderThickness" Value="2"/>
+        <Setter Property="BorderBrush" Value="BlueViolet"/>
+        <Setter Property="MaxWidth" Value="150"/>
+        <Setter Property="Padding" Value="4"/>
+        <Setter Property="Height" Value="33"/>
+        <Setter Property="Cursor" Value="IBeam"/>
+    </Style>
+</ResourceDictionary>
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Windowss\CheckoutWindow.xaml ===
+<Window x:Class="ISIP324_GorbachevE.Windowss.CheckoutWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:ISIP324_GorbachevE.Windowss"
+        mc:Ignorable="d"
+        Title="CheckoutWindow" Height="450" Width="800">
+    <Grid>
+        
+    </Grid>
+</Window>
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Windowss\CheckoutWindow.xaml.cs ===
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Shapes;
+
+namespace ISIP324_GorbachevE.Windowss
+{
+    /// <summary>
+    /// Логика взаимодействия для CheckoutWindow.xaml
+    /// </summary>
+    public partial class CheckoutWindow : Window
+    {
+        public CheckoutWindow()
+        {
+            InitializeComponent();
+        }
+    }
+}
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Windowss\LoginWindow.xaml ===
+<Window x:Class="ISIP324_GorbachevE.Windowss.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:ISIP324_GorbachevE.Windowss"
+        mc:Ignorable="d"
+        Title="LoginWindow" Height="450" Width="800">
+    <Grid>
+        
+    </Grid>
+</Window>
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Windowss\LoginWindow.xaml.cs ===
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Shapes;
+
+namespace ISIP324_GorbachevE.Windowss
+{
+    /// <summary>
+    /// Логика взаимодействия для LoginWindow.xaml
+    /// </summary>
+    public partial class LoginWindow : Window
+    {
+        public LoginWindow()
+        {
+            InitializeComponent();
+        }
+    }
+}
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Windowss\OrderWindow.xaml ===
+<Window x:Class="ISIP324_GorbachevE.Windowss.OrderWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:ISIP324_GorbachevE.Windowss"
+        mc:Ignorable="d"
+        Title="OrderWindow" Height="450" Width="800">
+    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+        <TextBlock Text="Оформление заказа" Style="{StaticResource HTBlS}"/>
+        <TextBlock x:Name="SumTB"/>
+        <TextBlock Text="Дата получения (не более 7 дней):"/>
+        <DatePicker x:Name="PickupDP"/>
+        <TextBlock Text="Способ оплаты:"/>
+        <ComboBox x:Name="PaymentMethodCB" DisplayMemberPath="Name"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+            <Button x:Name="ConfirmBTN" Content="Подтвердить" Click="ConfirmBTN_Click"/>
+            <Button x:Name="CancelBTN" Content="Отмена" Click="CancelBTN_Click"/>
+        </StackPanel>
+    </StackPanel>
+</Window>
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Windowss\OrderWindow.xaml.cs ===
+using ISIP324_GorbachevE.Models;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Shapes;
+
+namespace ISIP324_GorbachevE.Windows
+{
+    public partial class OrderWindow : Window
+    {
+        public OrderWindow()
+        {
+            InitializeComponent();
+
+            decimal total = Core.Cart.Sum(c => c.TotalPrice);
+            SumTB.Text = $"Сумма заказа: {total:F2} ₽";
+
+            PickupDP.DisplayDateStart = DateTime.Today;
+            PickupDP.DisplayDateEnd = DateTime.Today.AddDays(7);
+            PickupDP.SelectedDate = DateTime.Today.AddDays(1);
+
+            PaymentMethodCB.ItemsSource = Core.Context.Set<PaymentMethod>().ToList();
+            PaymentMethodCB.SelectedIndex = 0;
+        }
+
+        private void ConfirmBTN_Click(object sender, RoutedEventArgs e)
+        {
+            if (!PickupDP.SelectedDate.HasValue)
+            {
+                MessageBox.Show("Выберите дату получения.");
+                return;
+            }
+
+            DateTime pickup = PickupDP.SelectedDate.Value.Date;
+            if (pickup < DateTime.Today || pickup > DateTime.Today.AddDays(7))
+            {
+                MessageBox.Show("Дату получения можно выбрать не более чем на 7 дней от сегодняшнего дня.");
+                return;
+            }
+
+            var payment = PaymentMethodCB.SelectedItem as PaymentMethod;
+            if (payment == null)
+            {
+                MessageBox.Show("Выберите способ оплаты.");
+                return;
+            }
+
+            var order = new Order
+            {
+                UserId = Core.CurrentUser.Id,
+                CreatedAt = DateTime.Now,
+                PickupDate = pickup,
+                PaymentMethodId = payment.Id,
+                OrderStatusId = 1 // Ожидает выдачи
+            };
+            Core.Context.Set<Order>().Add(order);
+            Core.Context.SaveChanges();
+
+            foreach (var item in Core.Cart)
+            {
+                Core.Context.Set<OrderProduct>().Add(new OrderProduct
+                {
+                    OrderId = order.Id,
+                    ProductId = item.Product.Id,
+                    Quantity = item.Quantity,
+                    UnitPrice = item.UnitPrice
+                });
+            }
+            Core.Context.SaveChanges();
+
+            Core.Cart.Clear();
+            MessageBox.Show("Заказ успешно оформлен!");
+            DialogResult = true;
+            Close();
+        }
+
+        private void CancelBTN_Click(object sender, RoutedEventArgs e)
+        {
+            DialogResult = false;
+            Close();
+        }
+    }
+}
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Windowss\ProductDetailsWindow.xaml ===
+<Window x:Class="ISIP324_GorbachevE.Windowss.ProductDetailsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:ISIP324_GorbachevE.Windowss"
+        mc:Ignorable="d"
+        Title="ProductDetailsWindow" Height="450" Width="800">
+    <ScrollViewer>
+        <StackPanel VerticalAlignment="Center">
+            <TextBlock x:Name="NameTB" Style="{StaticResource HTBlS}" TextWrapping="Wrap"/>
+            <TextBlock x:Name="TypeTB"/>
+            <TextBlock x:Name="ManufacturerTB"/>
+            <TextBlock x:Name="PriceTB"/>
+            <TextBlock x:Name="RatingTB"/>
+            <TextBlock x:Name="DescriptionTB" TextWrapping="Wrap"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                <Button x:Name="AddCartBTN" Content="В корзину" Click="AddCartBTN_Click"/>
+                <Button x:Name="CloseBTN" Content="Закрыть" Click="CloseBTN_Click"/>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Window>
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Windowss\ProductDetailsWindow.xaml.cs ===
+using ISIP324_GorbachevE.Models;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Shapes;
+
+namespace ISIP324_GorbachevE.Windows
+{
+    public partial class ProductDetailsWindow : Window
+    {
+        private ProductView productView;
+
+        public ProductDetailsWindow(ProductView pv)
+        {
+            productView = pv;
+            InitializeComponent();
+
+            NameTB.Text = pv.Name;
+            TypeTB.Text = $"Тип товара: {pv.ProductTypeName}";
+            ManufacturerTB.Text = $"Производитель: {pv.ManufacturerName}";
+            PriceTB.Text = $"Цена: {pv.PriceText}";
+            RatingTB.Text = $"Оценка: {pv.Rating:F2}";
+            DescriptionTB.Text = string.IsNullOrWhiteSpace(pv.Description) ? "Описание отсутствует." : pv.Description;
+
+            AddCartBTN.IsEnabled = Core.IsAuthorized;
+        }
+
+        private void AddCartBTN_Click(object sender, RoutedEventArgs e)
+        {
+            if (!Core.IsAuthorized) return;
+            Core.AddToCart(productView.Source);
+            MessageBox.Show($"Товар «{productView.Name}» добавлен в корзину.");
+        }
+
+        private void CloseBTN_Click(object sender, RoutedEventArgs e)
+        {
+            Close();
+        }
+    }
+}
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\App.config ===
+<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+  <startup>
+    <supportedRuntime version="v4.0" sku=".NETFramework,Version=v4.7.2" />
+  </startup>
+  <connectionStrings>
+    <add name="CosmicLodgeDatabaseEntities" connectionString="metadata=res://*/Model1.csdl|res://*/Model1.ssdl|res://*/Model1.msl;provider=System.Data.SqlClient;provider connection string=&quot;data source=(localdb)\MSSQLLocalDB;initial catalog=CosmicLodgeDatabase;integrated security=True;MultipleActiveResultSets=True;App=EntityFramework&quot;" providerName="System.Data.EntityClient" />
+  </connectionStrings>
+</configuration>
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\App.xaml ===
+<Application x:Class="ISIP324_GorbachevE.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:ISIP324_GorbachevE"
+             StartupUri="MainWindow.xaml">
+    <Application.Resources>
+        <ResourceDictionary Source="/Styles/Styles.xaml"/>
+    </Application.Resources>
+</Application>
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\App.xaml.cs ===
+using System;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Data;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Windows;
+
+namespace ISIP324_GorbachevE
+{
+    /// <summary>
+    /// Логика взаимодействия для App.xaml
+    /// </summary>
+    public partial class App : Application
+    {
+    }
+}
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Appointment.cs ===
+//------------------------------------------------------------------------------
+// <auto-generated>
+//     Р­С‚РѕС‚ РєРѕРґ СЃРѕР·РґР°РЅ РїРѕ С€Р°Р±Р»РѕРЅСѓ.
+//
+//     РР·РјРµРЅРµРЅРёСЏ, РІРЅРѕСЃРёРјС‹Рµ РІ СЌС‚РѕС‚ С„Р°Р№Р» РІСЂСѓС‡РЅСѓСЋ, РјРѕРіСѓС‚ РїСЂРёРІРµСЃС‚Рё Рє РЅРµРїСЂРµРґРІРёРґРµРЅРЅРѕР№ СЂР°Р±РѕС‚Рµ РїСЂРёР»РѕР¶РµРЅРёСЏ.
+//     РР·РјРµРЅРµРЅРёСЏ, РІРЅРѕСЃРёРјС‹Рµ РІ СЌС‚РѕС‚ С„Р°Р№Р» РІСЂСѓС‡РЅСѓСЋ, Р±СѓРґСѓС‚ РїРµСЂРµР·Р°РїРёСЃР°РЅС‹ РїСЂРё РїРѕРІС‚РѕСЂРЅРѕРј СЃРѕР·РґР°РЅРёРё РєРѕРґР°.
+// </auto-generated>
+//------------------------------------------------------------------------------
+
+namespace ISIP324_GorbachevE
+{
+    using System;
+    using System.Collections.Generic;
+    
+    public partial class Appointment
+    {
+        public int Id { get; set; }
+        public int MasterUserId { get; set; }
+        public int ServiceTypeId { get; set; }
+        public Nullable<int> ClientUserId { get; set; }
+        public System.DateTime AppointmentDateTime { get; set; }
+        public Nullable<int> PaymentMethodId { get; set; }
+        public string Comment { get; set; }
+        public int AppointmentStatusId { get; set; }
+    
+        public virtual AppointmentStatus AppointmentStatus { get; set; }
+        public virtual User User { get; set; }
+        public virtual User User1 { get; set; }
+        public virtual PaymentMethod PaymentMethod { get; set; }
+        public virtual ServiceType ServiceType { get; set; }
+    }
+}
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\AppointmentStatus.cs ===
+//------------------------------------------------------------------------------
+// <auto-generated>
+//     Р­С‚РѕС‚ РєРѕРґ СЃРѕР·РґР°РЅ РїРѕ С€Р°Р±Р»РѕРЅСѓ.
+//
+//     РР·РјРµРЅРµРЅРёСЏ, РІРЅРѕСЃРёРјС‹Рµ РІ СЌС‚РѕС‚ С„Р°Р№Р» РІСЂСѓС‡РЅСѓСЋ, РјРѕРіСѓС‚ РїСЂРёРІРµСЃС‚Рё Рє РЅРµРїСЂРµРґРІРёРґРµРЅРЅРѕР№ СЂР°Р±РѕС‚Рµ РїСЂРёР»РѕР¶РµРЅРёСЏ.
+//     РР·РјРµРЅРµРЅРёСЏ, РІРЅРѕСЃРёРјС‹Рµ РІ СЌС‚РѕС‚ С„Р°Р№Р» РІСЂСѓС‡РЅСѓСЋ, Р±СѓРґСѓС‚ РїРµСЂРµР·Р°РїРёСЃР°РЅС‹ РїСЂРё РїРѕРІС‚РѕСЂРЅРѕРј СЃРѕР·РґР°РЅРёРё РєРѕРґР°.
+// </auto-generated>
+//------------------------------------------------------------------------------
+
+namespace ISIP324_GorbachevE
+{
+    using System;
+    using System.Collections.Generic;
+    
+    public partial class AppointmentStatus
+    {
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
+        public AppointmentStatus()
+        {
+            this.Appointment = new HashSet<Appointment>();
+        }
+    
+        public int Id { get; set; }
+        public string Name { get; set; }
+    
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<Appointment> Appointment { get; set; }
+    }
+}
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\ISIP324_GorbachevE.csproj ===
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{E0F69D89-BD54-44C8-B525-AC8A979C28B6}</ProjectGuid>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>ISIP324_GorbachevE</RootNamespace>
+    <AssemblyName>ISIP324_GorbachevE</AssemblyName>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <ProjectTypeGuids>{60dc8134-eba5-43b8-bcc9-bb4bc16c2548};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
+    <WarningLevel>4</WarningLevel>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="EntityFramework">
+      <HintPath>..\..\tri\EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework.SqlServer">
+      <HintPath>..\..\tri\EntityFramework.SqlServer.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Security" />
+    <Reference Include="System.Xml" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Xaml">
+      <RequiredTargetFramework>4.0</RequiredTargetFramework>
+    </Reference>
+    <Reference Include="WindowsBase" />
+    <Reference Include="PresentationCore" />
+    <Reference Include="PresentationFramework" />
+  </ItemGroup>
+  <ItemGroup>
+    <ApplicationDefinition Include="App.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </ApplicationDefinition>
+    <Compile Include="Models\AppSession.cs" />
+    <Compile Include="Models\Core.cs" />
+    <Compile Include="Pages\AccountPage.xaml.cs">
+      <DependentUpon>AccountPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\AdminPage.xaml.cs">
+      <DependentUpon>AdminPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\AppointmentDetailsPage.xaml.cs">
+      <DependentUpon>AppointmentDetailsPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\AppointmentsListPage.xaml.cs">
+      <DependentUpon>AppointmentsListPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\BookingConfirmPage.xaml.cs">
+      <DependentUpon>BookingConfirmPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\CartPage.xaml.cs">
+      <DependentUpon>CartPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\CatalogPage.xaml.cs">
+      <DependentUpon>CatalogPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\ClientAccountPage.xaml.cs">
+      <DependentUpon>ClientAccountPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\LoginPage.xaml.cs">
+      <DependentUpon>LoginPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\ManagerPage.xaml.cs">
+      <DependentUpon>ManagerPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\MasterAppointmentDetailsPage.xaml.cs">
+      <DependentUpon>MasterAppointmentDetailsPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\MasterPage.xaml.cs">
+      <DependentUpon>MasterPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\ProductsPage.xaml.cs">
+      <DependentUpon>ProductsPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\SelectedAppointmentPage.xaml.cs">
+      <DependentUpon>SelectedAppointmentPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\StartPage.xaml.cs">
+      <DependentUpon>StartPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Windowss\CheckoutWindow.xaml.cs">
+      <DependentUpon>CheckoutWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Windowss\LoginWindow.xaml.cs">
+      <DependentUpon>LoginWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Windowss\OrderWindow.xaml.cs">
+      <DependentUpon>OrderWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Windowss\ProductDetailsWindow.xaml.cs">
+      <DependentUpon>ProductDetailsWindow.xaml</DependentUpon>
+    </Compile>
+    <Page Include="MainWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="App.xaml.cs">
+      <DependentUpon>App.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="MainWindow.xaml.cs">
+      <DependentUpon>MainWindow.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+    <Page Include="Pages\AccountPage.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Pages\AdminPage.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Pages\AppointmentDetailsPage.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Pages\AppointmentsListPage.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Pages\BookingConfirmPage.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Pages\CartPage.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Pages\CatalogPage.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Pages\ClientAccountPage.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Pages\LoginPage.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Pages\ManagerPage.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Pages\MasterAppointmentDetailsPage.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Pages\MasterPage.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Pages\ProductsPage.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Pages\SelectedAppointmentPage.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Pages\StartPage.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Styles\Styles.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Windowss\CheckoutWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Windowss\LoginWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Windowss\OrderWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Windowss\ProductDetailsWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Model1.Context.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Model1.Context.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Model1.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Model1.edmx</DependentUpon>
+    </Compile>
+    <Compile Include="Properties\AssemblyInfo.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Properties\Resources.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
+    <Compile Include="Properties\Settings.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Settings.settings</DependentUpon>
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+    </Compile>
+    <EmbeddedResource Include="Properties\Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EntityDeploy Include="Model1.edmx">
+      <Generator>EntityModelCodeGenerator</Generator>
+      <LastGenOutput>Model1.Designer.cs</LastGenOutput>
+    </EntityDeploy>
+    <None Include="Model1.edmx.diagram">
+      <DependentUpon>Model1.edmx</DependentUpon>
+    </None>
+    <None Include="packages.config" />
+    <None Include="Properties\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="App.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Model1.Context.tt">
+      <Generator>TextTemplatingFileGenerator</Generator>
+      <LastGenOutput>Model1.Context.cs</LastGenOutput>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <Service Include="{508349B6-6B84-4DF5-91F0-309BEEBAD82D}" />
+  </ItemGroup>
+  <ItemGroup />
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\MainWindow.xaml ===
+<Window x:Class="ISIP324_GorbachevE.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:ISIP324_GorbachevE"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="450" Width="800">
+    <Grid>
+        <Frame x:Name="MainFrame" Source="Pages/StartPage.xaml" NavigationUIVisibility="Hidden"/>
+    </Grid>
+</Window>
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\MainWindow.xaml.cs ===
+using ISIP324_GorbachevE.Pages;
+using System;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Linq;
+using System.Security.Policy;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Navigation;
+using System.Windows.Shapes;
+
+namespace ISIP324_GorbachevE
+{
+    /// <summary>
+    /// Логика взаимодействия для MainWindow.xaml
+    /// </summary>
+    public partial class MainWindow : Window
+    {
+
+        public MainWindow()
+        {
+            InitializeComponent();
+        }
+    }
+}
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Manufacturer.cs ===
+//------------------------------------------------------------------------------
+// <auto-generated>
+//     Р­С‚РѕС‚ РєРѕРґ СЃРѕР·РґР°РЅ РїРѕ С€Р°Р±Р»РѕРЅСѓ.
+//
+//     РР·РјРµРЅРµРЅРёСЏ, РІРЅРѕСЃРёРјС‹Рµ РІ СЌС‚РѕС‚ С„Р°Р№Р» РІСЂСѓС‡РЅСѓСЋ, РјРѕРіСѓС‚ РїСЂРёРІРµСЃС‚Рё Рє РЅРµРїСЂРµРґРІРёРґРµРЅРЅРѕР№ СЂР°Р±РѕС‚Рµ РїСЂРёР»РѕР¶РµРЅРёСЏ.
+//     РР·РјРµРЅРµРЅРёСЏ, РІРЅРѕСЃРёРјС‹Рµ РІ СЌС‚РѕС‚ С„Р°Р№Р» РІСЂСѓС‡РЅСѓСЋ, Р±СѓРґСѓС‚ РїРµСЂРµР·Р°РїРёСЃР°РЅС‹ РїСЂРё РїРѕРІС‚РѕСЂРЅРѕРј СЃРѕР·РґР°РЅРёРё РєРѕРґР°.
+// </auto-generated>
+//------------------------------------------------------------------------------
+
+namespace ISIP324_GorbachevE
+{
+    using System;
+    using System.Collections.Generic;
+    
+    public partial class Manufacturer
+    {
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
+        public Manufacturer()
+        {
+            this.Product = new HashSet<Product>();
+        }
+    
+        public int Id { get; set; }
+        public string Name { get; set; }
+    
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<Product> Product { get; set; }
+    }
+}
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\MasterService.cs ===
+//------------------------------------------------------------------------------
+// <auto-generated>
+//     Р­С‚РѕС‚ РєРѕРґ СЃРѕР·РґР°РЅ РїРѕ С€Р°Р±Р»РѕРЅСѓ.
+//
+//     РР·РјРµРЅРµРЅРёСЏ, РІРЅРѕСЃРёРјС‹Рµ РІ СЌС‚РѕС‚ С„Р°Р№Р» РІСЂСѓС‡РЅСѓСЋ, РјРѕРіСѓС‚ РїСЂРёРІРµСЃС‚Рё Рє РЅРµРїСЂРµРґРІРёРґРµРЅРЅРѕР№ СЂР°Р±РѕС‚Рµ РїСЂРёР»РѕР¶РµРЅРёСЏ.
+//     РР·РјРµРЅРµРЅРёСЏ, РІРЅРѕСЃРёРјС‹Рµ РІ СЌС‚РѕС‚ С„Р°Р№Р» РІСЂСѓС‡РЅСѓСЋ, Р±СѓРґСѓС‚ РїРµСЂРµР·Р°РїРёСЃР°РЅС‹ РїСЂРё РїРѕРІС‚РѕСЂРЅРѕРј СЃРѕР·РґР°РЅРёРё РєРѕРґР°.
+// </auto-generated>
+//------------------------------------------------------------------------------
+
+namespace ISIP324_GorbachevE
+{
+    using System;
+    using System.Collections.Generic;
+    
+    public partial class MasterService
+    {
+        public int Id { get; set; }
+        public int UserId { get; set; }
+        public int ServiceTypeId { get; set; }
+    
+        public virtual ServiceType ServiceType { get; set; }
+        public virtual User User { get; set; }
+    }
+}
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Model1.Context.cs ===
+//------------------------------------------------------------------------------
+// <auto-generated>
+//     Этот код создан по шаблону.
+//
+//     Изменения, вносимые в этот файл вручную, могут привести к непредвиденной работе приложения.
+//     Изменения, вносимые в этот файл вручную, будут перезаписаны при повторном создании кода.
+// </auto-generated>
+//------------------------------------------------------------------------------
+
+namespace ISIP324_GorbachevE
+{
+    using System;
+    using System.Data.Entity;
+    using System.Data.Entity.Infrastructure;
+    
+    public partial class CosmicLodgeDatabaseEntities : DbContext
+    {
+        public CosmicLodgeDatabaseEntities()
+            : base("name=CosmicLodgeDatabaseEntities")
+        {
+        }
+    
+        protected override void OnModelCreating(DbModelBuilder modelBuilder)
+        {
+            throw new UnintentionalCodeFirstException();
+        }
+    
+        public virtual DbSet<Appointment> Appointment { get; set; }
+        public virtual DbSet<AppointmentStatus> AppointmentStatus { get; set; }
+        public virtual DbSet<Manufacturer> Manufacturer { get; set; }
+        public virtual DbSet<MasterService> MasterService { get; set; }
+        public virtual DbSet<Order> Order { get; set; }
+        public virtual DbSet<OrderProduct> OrderProduct { get; set; }
+        public virtual DbSet<OrderStatus> OrderStatus { get; set; }
+        public virtual DbSet<PaymentMethod> PaymentMethod { get; set; }
+        public virtual DbSet<Product> Product { get; set; }
+        public virtual DbSet<ProductType> ProductType { get; set; }
+        public virtual DbSet<Role> Role { get; set; }
+        public virtual DbSet<ServiceType> ServiceType { get; set; }
+        public virtual DbSet<User> User { get; set; }
+    }
+}
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Model1.cs ===
+//------------------------------------------------------------------------------
+// <auto-generated>
+//     Этот код создан по шаблону.
+//
+//     Изменения, вносимые в этот файл вручную, могут привести к непредвиденной работе приложения.
+//     Изменения, вносимые в этот файл вручную, будут перезаписаны при повторном создании кода.
+// </auto-generated>
+//------------------------------------------------------------------------------
+
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Model1.Designer.cs ===
+// Создание кода T4 для модели "C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Model1.edmx" включено. 
+// Чтобы включить формирование кода прежних версий, измените значение свойства "Стратегия создания кода" конструктора
+// на "Legacy ObjectContext". Это свойство доступно в окне "Свойства", если модель
+// открыта в конструкторе.
+
+// Если не сформированы контекст и классы сущности, возможная причина в том, что вы создали пустую модель, но
+// еще не выбрали версию Entity Framework для использования. Чтобы сформировать класс контекста и классы сущностей
+// для своей модели, откройте модель в конструкторе, щелкните правой кнопкой область конструктора и
+// выберите "Обновить модель из базы данных", "Сформировать базу данных из модели" или "Добавить элемент формирования
+// кода...".
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Order.cs ===
+//------------------------------------------------------------------------------
+// <auto-generated>
+//     Р­С‚РѕС‚ РєРѕРґ СЃРѕР·РґР°РЅ РїРѕ С€Р°Р±Р»РѕРЅСѓ.
+//
+//     РР·РјРµРЅРµРЅРёСЏ, РІРЅРѕСЃРёРјС‹Рµ РІ СЌС‚РѕС‚ С„Р°Р№Р» РІСЂСѓС‡РЅСѓСЋ, РјРѕРіСѓС‚ РїСЂРёРІРµСЃС‚Рё Рє РЅРµРїСЂРµРґРІРёРґРµРЅРЅРѕР№ СЂР°Р±РѕС‚Рµ РїСЂРёР»РѕР¶РµРЅРёСЏ.
+//     РР·РјРµРЅРµРЅРёСЏ, РІРЅРѕСЃРёРјС‹Рµ РІ СЌС‚РѕС‚ С„Р°Р№Р» РІСЂСѓС‡РЅСѓСЋ, Р±СѓРґСѓС‚ РїРµСЂРµР·Р°РїРёСЃР°РЅС‹ РїСЂРё РїРѕРІС‚РѕСЂРЅРѕРј СЃРѕР·РґР°РЅРёРё РєРѕРґР°.
+// </auto-generated>
+//------------------------------------------------------------------------------
+
+namespace ISIP324_GorbachevE
+{
+    using System;
+    using System.Collections.Generic;
+    
+    public partial class Order
+    {
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
+        public Order()
+        {
+            this.OrderProduct = new HashSet<OrderProduct>();
+        }
+    
+        public int Id { get; set; }
+        public int UserId { get; set; }
+        public System.DateTime CreatedAt { get; set; }
+        public System.DateTime PickupDate { get; set; }
+        public int PaymentMethodId { get; set; }
+        public int OrderStatusId { get; set; }
+    
+        public virtual OrderStatus OrderStatus { get; set; }
+        public virtual PaymentMethod PaymentMethod { get; set; }
+        public virtual User User { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<OrderProduct> OrderProduct { get; set; }
+    }
+}
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\OrderProduct.cs ===
+//------------------------------------------------------------------------------
+// <auto-generated>
+//     Р­С‚РѕС‚ РєРѕРґ СЃРѕР·РґР°РЅ РїРѕ С€Р°Р±Р»РѕРЅСѓ.
+//
+//     РР·РјРµРЅРµРЅРёСЏ, РІРЅРѕСЃРёРјС‹Рµ РІ СЌС‚РѕС‚ С„Р°Р№Р» РІСЂСѓС‡РЅСѓСЋ, РјРѕРіСѓС‚ РїСЂРёРІРµСЃС‚Рё Рє РЅРµРїСЂРµРґРІРёРґРµРЅРЅРѕР№ СЂР°Р±РѕС‚Рµ РїСЂРёР»РѕР¶РµРЅРёСЏ.
+//     РР·РјРµРЅРµРЅРёСЏ, РІРЅРѕСЃРёРјС‹Рµ РІ СЌС‚РѕС‚ С„Р°Р№Р» РІСЂСѓС‡РЅСѓСЋ, Р±СѓРґСѓС‚ РїРµСЂРµР·Р°РїРёСЃР°РЅС‹ РїСЂРё РїРѕРІС‚РѕСЂРЅРѕРј СЃРѕР·РґР°РЅРёРё РєРѕРґР°.
+// </auto-generated>
+//------------------------------------------------------------------------------
+
+namespace ISIP324_GorbachevE
+{
+    using System;
+    using System.Collections.Generic;
+    
+    public partial class OrderProduct
+    {
+        public int Id { get; set; }
+        public int OrderId { get; set; }
+        public int ProductId { get; set; }
+        public int Quantity { get; set; }
+        public decimal UnitPrice { get; set; }
+    
+        public virtual Order Order { get; set; }
+        public virtual Product Product { get; set; }
+    }
+}
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\OrderStatus.cs ===
+//------------------------------------------------------------------------------
+// <auto-generated>
+//     Р­С‚РѕС‚ РєРѕРґ СЃРѕР·РґР°РЅ РїРѕ С€Р°Р±Р»РѕРЅСѓ.
+//
+//     РР·РјРµРЅРµРЅРёСЏ, РІРЅРѕСЃРёРјС‹Рµ РІ СЌС‚РѕС‚ С„Р°Р№Р» РІСЂСѓС‡РЅСѓСЋ, РјРѕРіСѓС‚ РїСЂРёРІРµСЃС‚Рё Рє РЅРµРїСЂРµРґРІРёРґРµРЅРЅРѕР№ СЂР°Р±РѕС‚Рµ РїСЂРёР»РѕР¶РµРЅРёСЏ.
+//     РР·РјРµРЅРµРЅРёСЏ, РІРЅРѕСЃРёРјС‹Рµ РІ СЌС‚РѕС‚ С„Р°Р№Р» РІСЂСѓС‡РЅСѓСЋ, Р±СѓРґСѓС‚ РїРµСЂРµР·Р°РїРёСЃР°РЅС‹ РїСЂРё РїРѕРІС‚РѕСЂРЅРѕРј СЃРѕР·РґР°РЅРёРё РєРѕРґР°.
+// </auto-generated>
+//------------------------------------------------------------------------------
+
+namespace ISIP324_GorbachevE
+{
+    using System;
+    using System.Collections.Generic;
+    
+    public partial class OrderStatus
+    {
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
+        public OrderStatus()
+        {
+            this.Order = new HashSet<Order>();
+        }
+    
+        public int Id { get; set; }
+        public string Name { get; set; }
+    
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<Order> Order { get; set; }
+    }
+}
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\PaymentMethod.cs ===
+//------------------------------------------------------------------------------
+// <auto-generated>
+//     Р­С‚РѕС‚ РєРѕРґ СЃРѕР·РґР°РЅ РїРѕ С€Р°Р±Р»РѕРЅСѓ.
+//
+//     РР·РјРµРЅРµРЅРёСЏ, РІРЅРѕСЃРёРјС‹Рµ РІ СЌС‚РѕС‚ С„Р°Р№Р» РІСЂСѓС‡РЅСѓСЋ, РјРѕРіСѓС‚ РїСЂРёРІРµСЃС‚Рё Рє РЅРµРїСЂРµРґРІРёРґРµРЅРЅРѕР№ СЂР°Р±РѕС‚Рµ РїСЂРёР»РѕР¶РµРЅРёСЏ.
+//     РР·РјРµРЅРµРЅРёСЏ, РІРЅРѕСЃРёРјС‹Рµ РІ СЌС‚РѕС‚ С„Р°Р№Р» РІСЂСѓС‡РЅСѓСЋ, Р±СѓРґСѓС‚ РїРµСЂРµР·Р°РїРёСЃР°РЅС‹ РїСЂРё РїРѕРІС‚РѕСЂРЅРѕРј СЃРѕР·РґР°РЅРёРё РєРѕРґР°.
+// </auto-generated>
+//------------------------------------------------------------------------------
+
+namespace ISIP324_GorbachevE
+{
+    using System;
+    using System.Collections.Generic;
+    
+    public partial class PaymentMethod
+    {
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
+        public PaymentMethod()
+        {
+            this.Appointment = new HashSet<Appointment>();
+            this.Order = new HashSet<Order>();
+        }
+    
+        public int Id { get; set; }
+        public string Name { get; set; }
+    
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<Appointment> Appointment { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<Order> Order { get; set; }
+    }
+}
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Product.cs ===
+//------------------------------------------------------------------------------
+// <auto-generated>
+//     Р­С‚РѕС‚ РєРѕРґ СЃРѕР·РґР°РЅ РїРѕ С€Р°Р±Р»РѕРЅСѓ.
+//
+//     РР·РјРµРЅРµРЅРёСЏ, РІРЅРѕСЃРёРјС‹Рµ РІ СЌС‚РѕС‚ С„Р°Р№Р» РІСЂСѓС‡РЅСѓСЋ, РјРѕРіСѓС‚ РїСЂРёРІРµСЃС‚Рё Рє РЅРµРїСЂРµРґРІРёРґРµРЅРЅРѕР№ СЂР°Р±РѕС‚Рµ РїСЂРёР»РѕР¶РµРЅРёСЏ.
+//     РР·РјРµРЅРµРЅРёСЏ, РІРЅРѕСЃРёРјС‹Рµ РІ СЌС‚РѕС‚ С„Р°Р№Р» РІСЂСѓС‡РЅСѓСЋ, Р±СѓРґСѓС‚ РїРµСЂРµР·Р°РїРёСЃР°РЅС‹ РїСЂРё РїРѕРІС‚РѕСЂРЅРѕРј СЃРѕР·РґР°РЅРёРё РєРѕРґР°.
+// </auto-generated>
+//------------------------------------------------------------------------------
+
+namespace ISIP324_GorbachevE
+{
+    using System;
+    using System.Collections.Generic;
+    
+    public partial class Product
+    {
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
+        public Product()
+        {
+            this.OrderProduct = new HashSet<OrderProduct>();
+        }
+    
+        public int Id { get; set; }
+        public string Name { get; set; }
+        public string Description { get; set; }
+        public decimal Price { get; set; }
+        public int DiscountPercent { get; set; }
+        public decimal Rating { get; set; }
+        public string ImagePath { get; set; }
+        public int ProductTypeId { get; set; }
+        public int ManufacturerId { get; set; }
+        public bool IsFrozen { get; set; }
+    
+        public virtual Manufacturer Manufacturer { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<OrderProduct> OrderProduct { get; set; }
+        public virtual ProductType ProductType { get; set; }
+    }
+}
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\ProductType.cs ===
+//------------------------------------------------------------------------------
+// <auto-generated>
+//     Р­С‚РѕС‚ РєРѕРґ СЃРѕР·РґР°РЅ РїРѕ С€Р°Р±Р»РѕРЅСѓ.
+//
+//     РР·РјРµРЅРµРЅРёСЏ, РІРЅРѕСЃРёРјС‹Рµ РІ СЌС‚РѕС‚ С„Р°Р№Р» РІСЂСѓС‡РЅСѓСЋ, РјРѕРіСѓС‚ РїСЂРёРІРµСЃС‚Рё Рє РЅРµРїСЂРµРґРІРёРґРµРЅРЅРѕР№ СЂР°Р±РѕС‚Рµ РїСЂРёР»РѕР¶РµРЅРёСЏ.
+//     РР·РјРµРЅРµРЅРёСЏ, РІРЅРѕСЃРёРјС‹Рµ РІ СЌС‚РѕС‚ С„Р°Р№Р» РІСЂСѓС‡РЅСѓСЋ, Р±СѓРґСѓС‚ РїРµСЂРµР·Р°РїРёСЃР°РЅС‹ РїСЂРё РїРѕРІС‚РѕСЂРЅРѕРј СЃРѕР·РґР°РЅРёРё РєРѕРґР°.
+// </auto-generated>
+//------------------------------------------------------------------------------
+
+namespace ISIP324_GorbachevE
+{
+    using System;
+    using System.Collections.Generic;
+    
+    public partial class ProductType
+    {
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
+        public ProductType()
+        {
+            this.Product = new HashSet<Product>();
+        }
+    
+        public int Id { get; set; }
+        public string Name { get; set; }
+    
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<Product> Product { get; set; }
+    }
+}
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\Role.cs ===
+//------------------------------------------------------------------------------
+// <auto-generated>
+//     Р­С‚РѕС‚ РєРѕРґ СЃРѕР·РґР°РЅ РїРѕ С€Р°Р±Р»РѕРЅСѓ.
+//
+//     РР·РјРµРЅРµРЅРёСЏ, РІРЅРѕСЃРёРјС‹Рµ РІ СЌС‚РѕС‚ С„Р°Р№Р» РІСЂСѓС‡РЅСѓСЋ, РјРѕРіСѓС‚ РїСЂРёРІРµСЃС‚Рё Рє РЅРµРїСЂРµРґРІРёРґРµРЅРЅРѕР№ СЂР°Р±РѕС‚Рµ РїСЂРёР»РѕР¶РµРЅРёСЏ.
+//     РР·РјРµРЅРµРЅРёСЏ, РІРЅРѕСЃРёРјС‹Рµ РІ СЌС‚РѕС‚ С„Р°Р№Р» РІСЂСѓС‡РЅСѓСЋ, Р±СѓРґСѓС‚ РїРµСЂРµР·Р°РїРёСЃР°РЅС‹ РїСЂРё РїРѕРІС‚РѕСЂРЅРѕРј СЃРѕР·РґР°РЅРёРё РєРѕРґР°.
+// </auto-generated>
+//------------------------------------------------------------------------------
+
+namespace ISIP324_GorbachevE
+{
+    using System;
+    using System.Collections.Generic;
+    
+    public partial class Role
+    {
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
+        public Role()
+        {
+            this.User = new HashSet<User>();
+        }
+    
+        public int Id { get; set; }
+        public string Name { get; set; }
+    
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<User> User { get; set; }
+    }
+}
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\ServiceType.cs ===
+//------------------------------------------------------------------------------
+// <auto-generated>
+//     Р­С‚РѕС‚ РєРѕРґ СЃРѕР·РґР°РЅ РїРѕ С€Р°Р±Р»РѕРЅСѓ.
+//
+//     РР·РјРµРЅРµРЅРёСЏ, РІРЅРѕСЃРёРјС‹Рµ РІ СЌС‚РѕС‚ С„Р°Р№Р» РІСЂСѓС‡РЅСѓСЋ, РјРѕРіСѓС‚ РїСЂРёРІРµСЃС‚Рё Рє РЅРµРїСЂРµРґРІРёРґРµРЅРЅРѕР№ СЂР°Р±РѕС‚Рµ РїСЂРёР»РѕР¶РµРЅРёСЏ.
+//     РР·РјРµРЅРµРЅРёСЏ, РІРЅРѕСЃРёРјС‹Рµ РІ СЌС‚РѕС‚ С„Р°Р№Р» РІСЂСѓС‡РЅСѓСЋ, Р±СѓРґСѓС‚ РїРµСЂРµР·Р°РїРёСЃР°РЅС‹ РїСЂРё РїРѕРІС‚РѕСЂРЅРѕРј СЃРѕР·РґР°РЅРёРё РєРѕРґР°.
+// </auto-generated>
+//------------------------------------------------------------------------------
+
+namespace ISIP324_GorbachevE
+{
+    using System;
+    using System.Collections.Generic;
+    
+    public partial class ServiceType
+    {
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
+        public ServiceType()
+        {
+            this.Appointment = new HashSet<Appointment>();
+            this.MasterService = new HashSet<MasterService>();
+        }
+    
+        public int Id { get; set; }
+        public string Name { get; set; }
+        public decimal Price { get; set; }
+    
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<Appointment> Appointment { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<MasterService> MasterService { get; set; }
+    }
+}
+=== C:\Users\egorb\source\repos\ISIP324_GorbachevE\ISIP324_GorbachevE\User.cs ===
+//------------------------------------------------------------------------------
+// <auto-generated>
+//     Р­С‚РѕС‚ РєРѕРґ СЃРѕР·РґР°РЅ РїРѕ С€Р°Р±Р»РѕРЅСѓ.
+//
+//     РР·РјРµРЅРµРЅРёСЏ, РІРЅРѕСЃРёРјС‹Рµ РІ СЌС‚РѕС‚ С„Р°Р№Р» РІСЂСѓС‡РЅСѓСЋ, РјРѕРіСѓС‚ РїСЂРёРІРµСЃС‚Рё Рє РЅРµРїСЂРµРґРІРёРґРµРЅРЅРѕР№ СЂР°Р±РѕС‚Рµ РїСЂРёР»РѕР¶РµРЅРёСЏ.
+//     РР·РјРµРЅРµРЅРёСЏ, РІРЅРѕСЃРёРјС‹Рµ РІ СЌС‚РѕС‚ С„Р°Р№Р» РІСЂСѓС‡РЅСѓСЋ, Р±СѓРґСѓС‚ РїРµСЂРµР·Р°РїРёСЃР°РЅС‹ РїСЂРё РїРѕРІС‚РѕСЂРЅРѕРј СЃРѕР·РґР°РЅРёРё РєРѕРґР°.
+// </auto-generated>
+//------------------------------------------------------------------------------
+
+namespace ISIP324_GorbachevE
+{
+    using System;
+    using System.Collections.Generic;
+    
+    public partial class User
+    {
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
+        public User()
+        {
+            this.Appointment = new HashSet<Appointment>();
+            this.Appointment1 = new HashSet<Appointment>();
+            this.MasterService = new HashSet<MasterService>();
+            this.Order = new HashSet<Order>();
+        }
+    
+        public int Id { get; set; }
+        public string FullName { get; set; }
+        public string Phone { get; set; }
+        public string Login { get; set; }
+        public string Password { get; set; }
+        public int RoleId { get; set; }
+        public bool IsFrozen { get; set; }
+    
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<Appointment> Appointment { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<Appointment> Appointment1 { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<MasterService> MasterService { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<Order> Order { get; set; }
+        public virtual Role Role { get; set; }
+    }
+}
