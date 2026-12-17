@@ -20,6 +20,11 @@ namespace ISIP324_GorbachevE.Pages
     public partial class ManagerPage : Page
     {
         private List<User> allClients = new List<User>();
+        private int? selectedAppId;
+        private int? selectedProductId;
+        private int? selectedManId;
+        private int? selectedPTypeId;
+        private int? selectedServiceId;
 
         public ManagerPage()
         {
@@ -63,15 +68,15 @@ namespace ISIP324_GorbachevE.Pages
                 .Where(u => u.RoleId == 2 && !u.IsFrozen)
                 .OrderBy(u => u.FullName)
                 .ToList();
-            AppMasterCB.SelectedIndex = 0;
+            if (AppMasterCB.Items.Count > 0) AppMasterCB.SelectedIndex = 0;
 
             var services = Core.Context.ServiceType.OrderBy(s => s.Name).ToList();
             AppServiceCB.ItemsSource = services;
-            AppServiceCB.SelectedIndex = 0;
+            if (AppServiceCB.Items.Count > 0) AppServiceCB.SelectedIndex = 0;
             ServiceTypesDG.ItemsSource = services;
 
             AppPaymentCB.ItemsSource = Core.Context.PaymentMethod.ToList();
-            AppPaymentCB.SelectedIndex = 0;
+            if (AppPaymentCB.Items.Count > 0) AppPaymentCB.SelectedIndex = 0;
 
             OrdersDG.ItemsSource = Core.Context.Order
                 .Include(o => o.User)
@@ -84,18 +89,25 @@ namespace ISIP324_GorbachevE.Pages
             var pTypes = Core.Context.ProductType.OrderBy(t => t.Name).ToList();
             ProductTypesDG.ItemsSource = pTypes;
             ProdTypeCB.ItemsSource = pTypes;
-            ProdTypeCB.SelectedIndex = 0;
+            if (ProdTypeCB.Items.Count > 0) ProdTypeCB.SelectedIndex = 0;
 
             var mans = Core.Context.Manufacturer.OrderBy(m => m.Name).ToList();
             ManufacturersDG.ItemsSource = mans;
             ProdManCB.ItemsSource = mans;
-            ProdManCB.SelectedIndex = 0;
+            if (ProdManCB.Items.Count > 0) ProdManCB.SelectedIndex = 0;
 
             ProductsDG.ItemsSource = Core.Context.Product
                 .Include(p => p.ProductType)
                 .Include(p => p.Manufacturer)
                 .OrderBy(p => p.Name)
                 .ToList();
+
+            selectedAppId = null;
+            selectedProductId = null;
+            selectedManId = null;
+            selectedPTypeId = null;
+            selectedServiceId = null;
+            FreezeProdBTN.Content = "Заморозить";
         }
 
         private void RefreshClientCombo()
@@ -111,7 +123,11 @@ namespace ISIP324_GorbachevE.Pages
 
             list.Insert(0, new User { Id = 0, FullName = "Свободное окно", Phone = "" });
             AppClientCB.ItemsSource = list;
-            AppClientCB.SelectedIndex = 0;
+
+            if (!string.IsNullOrEmpty(search) && list.Count > 1)
+                AppClientCB.SelectedIndex = 1;
+            else
+                AppClientCB.SelectedIndex = 0;
         }
 
         private void ClientSearchTBX_TextChanged(object sender, TextChangedEventArgs e)
@@ -136,9 +152,20 @@ namespace ISIP324_GorbachevE.Pages
             var app = AppointmentsDG.SelectedItem as Appointment;
             if (app == null) return;
 
+            selectedAppId = app.Id;
             AppDateDP.SelectedDate = app.AppointmentDateTime.Date;
             AppTimeTBX.Text = app.AppointmentDateTime.ToString("HH:mm");
             AppCommentTBX.Text = app.Comment ?? "";
+            AppMasterCB.SelectedValue = app.MasterUserId;
+            AppServiceCB.SelectedValue = app.ServiceTypeId;
+
+            if (app.PaymentMethodId.HasValue)
+                AppPaymentCB.SelectedValue = app.PaymentMethodId.Value;
+
+            if (app.ClientUserId.HasValue)
+                AppClientCB.SelectedValue = app.ClientUserId.Value;
+            else if (string.IsNullOrWhiteSpace(ClientSearchTBX.Text))
+                AppClientCB.SelectedValue = 0;
         }
 
         private void CreateAppBTN_Click(object sender, RoutedEventArgs e)
@@ -165,66 +192,121 @@ namespace ISIP324_GorbachevE.Pages
                 if (confirm != MessageBoxResult.Yes) return;
             }
 
-            Core.Context.Appointment.Add(new Appointment
+            try
             {
-                MasterUserId = master.Id,
-                ServiceTypeId = service.Id,
-                ClientUserId = hasClient ? (int?)client.Id : null,
-                AppointmentDateTime = dt,
-                PaymentMethodId = hasClient ? payment?.Id : null,
-                Comment = string.IsNullOrWhiteSpace(AppCommentTBX.Text) ? null : AppCommentTBX.Text.Trim(),
-                AppointmentStatusId = hasClient ? 2 : 1
-            });
-            Core.Context.SaveChanges();
+                Core.Context.Appointment.Add(new Appointment
+                {
+                    MasterUserId = master.Id,
+                    ServiceTypeId = service.Id,
+                    ClientUserId = hasClient ? (int?)client.Id : null,
+                    AppointmentDateTime = dt,
+                    PaymentMethodId = hasClient ? payment?.Id : null,
+                    Comment = string.IsNullOrWhiteSpace(AppCommentTBX.Text) ? null : AppCommentTBX.Text.Trim(),
+                    AppointmentStatusId = hasClient ? 2 : 1
+                });
+                Core.Context.SaveChanges();
+                MessageBox.Show("Запись создана!");
+                LoadAll();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка: " + ex.Message);
+            }
+        }
 
-            MessageBox.Show("Запись создана!");
-            LoadAll();
+        private void AssignClientBTN_Click(object sender, RoutedEventArgs e)
+        {
+            int? id = (AppointmentsDG.SelectedItem as Appointment)?.Id ?? selectedAppId;
+            if (id == null)
+            {
+                MessageBox.Show("Выберите свободное окно в таблице.");
+                return;
+            }
+
+            var client = AppClientCB.SelectedItem as User;
+            var payment = AppPaymentCB.SelectedItem as PaymentMethod;
+            if (client == null || client.Id == 0)
+            {
+                MessageBox.Show("Найдите и выберите клиента для записи.");
+                return;
+            }
+
+            var app = Core.Context.Appointment.Find(id.Value);
+            if (app == null) return;
+
+            var confirm = MessageBox.Show(
+                $"Записать клиента {client.FullName} на {app.AppointmentDateTime:dd.MM.yyyy HH:mm}?",
+                "Подтверждение записи", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (confirm != MessageBoxResult.Yes) return;
+
+            try
+            {
+                app.ClientUserId = client.Id;
+                app.PaymentMethodId = payment?.Id;
+                app.Comment = string.IsNullOrWhiteSpace(AppCommentTBX.Text) ? null : AppCommentTBX.Text.Trim();
+                app.AppointmentStatusId = 2; // Записан
+                Core.Context.Entry(app).State = EntityState.Modified;
+                Core.Context.SaveChanges();
+
+                MessageBox.Show("Клиент записан!");
+                LoadAll();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка: " + ex.Message);
+            }
         }
 
         private void RescheduleAppBTN_Click(object sender, RoutedEventArgs e)
         {
-            var app = AppointmentsDG.SelectedItem as Appointment;
-            if (app == null)
+            int? id = (AppointmentsDG.SelectedItem as Appointment)?.Id ?? selectedAppId;
+            if (id == null)
             {
                 MessageBox.Show("Выберите запись для переноса.");
                 return;
             }
             if (!TryBuildDateTime(out DateTime dt)) return;
 
-            var client = AppClientCB.SelectedItem as User;
-            var payment = AppPaymentCB.SelectedItem as PaymentMethod;
+            var app = Core.Context.Appointment.Find(id.Value);
+            if (app == null) return;
 
-            if (client != null && client.Id > 0 && app.ClientUserId == null)
+            try
             {
-                var confirm = MessageBox.Show(
-                    $"Записать клиента {client.FullName} на {dt:dd.MM.yyyy HH:mm}?",
-                    "Подтверждение записи", MessageBoxButton.YesNo, MessageBoxImage.Question);
-                if (confirm != MessageBoxResult.Yes) return;
+                app.AppointmentDateTime = dt;
+                if (AppMasterCB.SelectedValue != null)
+                    app.MasterUserId = (int)AppMasterCB.SelectedValue;
+                if (AppServiceCB.SelectedValue != null)
+                    app.ServiceTypeId = (int)AppServiceCB.SelectedValue;
+                app.Comment = string.IsNullOrWhiteSpace(AppCommentTBX.Text) ? null : AppCommentTBX.Text.Trim();
 
-                app.ClientUserId = client.Id;
-                app.PaymentMethodId = payment?.Id;
-                app.AppointmentStatusId = 2;
+                if (app.AppointmentStatusId == 4)
+                    app.AppointmentStatusId = app.ClientUserId != null ? 2 : 1;
+
+                Core.Context.Entry(app).State = EntityState.Modified;
+                Core.Context.SaveChanges();
+                MessageBox.Show("Запись перенесена!");
+                LoadAll();
             }
-
-            app.AppointmentDateTime = dt;
-            if (app.AppointmentStatusId == 4)
-                app.AppointmentStatusId = app.ClientUserId != null ? 2 : 1;
-
-            Core.Context.SaveChanges();
-            MessageBox.Show("Запись перенесена!");
-            LoadAll();
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка: " + ex.Message);
+            }
         }
 
         private void CancelAppBTN_Click(object sender, RoutedEventArgs e)
         {
-            var app = AppointmentsDG.SelectedItem as Appointment;
-            if (app == null)
+            int? id = (AppointmentsDG.SelectedItem as Appointment)?.Id ?? selectedAppId;
+            if (id == null)
             {
                 MessageBox.Show("Выберите запись для отмены.");
                 return;
             }
 
+            var app = Core.Context.Appointment.Find(id.Value);
+            if (app == null) return;
+
             app.AppointmentStatusId = 4; // Отменено
+            Core.Context.Entry(app).State = EntityState.Modified;
             Core.Context.SaveChanges();
             MessageBox.Show("Запись отменена.");
             LoadAll();
@@ -232,14 +314,18 @@ namespace ISIP324_GorbachevE.Pages
 
         private void IssueOrderBTN_Click(object sender, RoutedEventArgs e)
         {
-            var order = OrdersDG.SelectedItem as Order;
-            if (order == null)
+            var selected = OrdersDG.SelectedItem as Order;
+            if (selected == null)
             {
                 MessageBox.Show("Выберите заказ.");
                 return;
             }
 
+            var order = Core.Context.Order.Find(selected.Id);
+            if (order == null) return;
+
             order.OrderStatusId = 2; // Выдан
+            Core.Context.Entry(order).State = EntityState.Modified;
             Core.Context.SaveChanges();
             MessageBox.Show("Заказ выдан и закрыт!");
             LoadAll();
@@ -250,27 +336,23 @@ namespace ISIP324_GorbachevE.Pages
             var p = ProductsDG.SelectedItem as Product;
             if (p == null) return;
 
+            selectedProductId = p.Id;
             ProdNameTBX.Text = p.Name;
             ProdPriceTBX.Text = p.Price.ToString();
             ProdDiscountTBX.Text = p.DiscountPercent.ToString();
             ProdRatingTBX.Text = p.Rating.ToString();
             ProdDescTBX.Text = p.Description ?? "";
-
-            foreach (ProductType t in ProdTypeCB.Items)
-                if (t.Id == p.ProductTypeId) { ProdTypeCB.SelectedItem = t; break; }
-
-            foreach (Manufacturer m in ProdManCB.Items)
-                if (m.Id == p.ManufacturerId) { ProdManCB.SelectedItem = m; break; }
+            ProdTypeCB.SelectedValue = p.ProductTypeId;
+            ProdManCB.SelectedValue = p.ManufacturerId;
+            FreezeProdBTN.Content = p.IsFrozen ? "Разморозить" : "Заморозить";
         }
 
-        private bool ReadProductForm(out string name, out decimal price, out int discount, out decimal rating, out ProductType type, out Manufacturer man)
+        private bool ReadProductForm(out string name, out decimal price, out int discount, out decimal rating, out int typeId, out int manId)
         {
             name = ProdNameTBX.Text.Trim();
-            type = ProdTypeCB.SelectedItem as ProductType;
-            man = ProdManCB.SelectedItem as Manufacturer;
-            price = 0; discount = 0; rating = 5;
+            price = 0; discount = 0; rating = 5; typeId = 0; manId = 0;
 
-            if (string.IsNullOrEmpty(name) || type == null || man == null)
+            if (string.IsNullOrEmpty(name) || ProdTypeCB.SelectedValue == null || ProdManCB.SelectedValue == null)
             {
                 MessageBox.Show("Заполните название, тип и производителя.");
                 return false;
@@ -290,12 +372,15 @@ namespace ISIP324_GorbachevE.Pages
                 MessageBox.Show("Оценка должна быть от 0 до 5.");
                 return false;
             }
+
+            typeId = (int)ProdTypeCB.SelectedValue;
+            manId = (int)ProdManCB.SelectedValue;
             return true;
         }
 
         private void AddProductBTN_Click(object sender, RoutedEventArgs e)
         {
-            if (!ReadProductForm(out string name, out decimal price, out int discount, out decimal rating, out ProductType type, out Manufacturer man))
+            if (!ReadProductForm(out string name, out decimal price, out int discount, out decimal rating, out int typeId, out int manId))
                 return;
 
             Core.Context.Product.Add(new Product
@@ -305,8 +390,8 @@ namespace ISIP324_GorbachevE.Pages
                 Price = price,
                 DiscountPercent = discount,
                 Rating = rating,
-                ProductTypeId = type.Id,
-                ManufacturerId = man.Id,
+                ProductTypeId = typeId,
+                ManufacturerId = manId,
                 IsFrozen = false
             });
             Core.Context.SaveChanges();
@@ -317,22 +402,26 @@ namespace ISIP324_GorbachevE.Pages
 
         private void EditProductBTN_Click(object sender, RoutedEventArgs e)
         {
-            var p = ProductsDG.SelectedItem as Product;
-            if (p == null)
+            int? id = (ProductsDG.SelectedItem as Product)?.Id ?? selectedProductId;
+            if (id == null)
             {
                 MessageBox.Show("Выберите товар.");
                 return;
             }
-            if (!ReadProductForm(out string name, out decimal price, out int discount, out decimal rating, out ProductType type, out Manufacturer man))
+            if (!ReadProductForm(out string name, out decimal price, out int discount, out decimal rating, out int typeId, out int manId))
                 return;
+
+            var p = Core.Context.Product.Find(id.Value);
+            if (p == null) return;
 
             p.Name = name;
             p.Description = ProdDescTBX.Text.Trim();
             p.Price = price;
             p.DiscountPercent = discount;
             p.Rating = rating;
-            p.ProductTypeId = type.Id;
-            p.ManufacturerId = man.Id;
+            p.ProductTypeId = typeId;
+            p.ManufacturerId = manId;
+            Core.Context.Entry(p).State = EntityState.Modified;
             Core.Context.SaveChanges();
 
             MessageBox.Show("Товар обновлён!");
@@ -341,26 +430,33 @@ namespace ISIP324_GorbachevE.Pages
 
         private void ToggleFreezeProductBTN_Click(object sender, RoutedEventArgs e)
         {
-            var p = ProductsDG.SelectedItem as Product;
-            if (p == null)
+            int? id = (ProductsDG.SelectedItem as Product)?.Id ?? selectedProductId;
+            if (id == null)
             {
                 MessageBox.Show("Выберите товар.");
                 return;
             }
 
+            var p = Core.Context.Product.Find(id.Value);
+            if (p == null) return;
+
             p.IsFrozen = !p.IsFrozen;
+            Core.Context.Entry(p).State = EntityState.Modified;
             Core.Context.SaveChanges();
             LoadAll();
         }
 
         private void DeleteProductBTN_Click(object sender, RoutedEventArgs e)
         {
-            var p = ProductsDG.SelectedItem as Product;
-            if (p == null)
+            int? id = (ProductsDG.SelectedItem as Product)?.Id ?? selectedProductId;
+            if (id == null)
             {
                 MessageBox.Show("Выберите товар.");
                 return;
             }
+
+            var p = Core.Context.Product.Find(id.Value);
+            if (p == null) return;
 
             try
             {
@@ -378,7 +474,9 @@ namespace ISIP324_GorbachevE.Pages
         private void ManufacturersDG_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             var m = ManufacturersDG.SelectedItem as Manufacturer;
-            if (m != null) ManNameTBX.Text = m.Name;
+            if (m == null) return;
+            selectedManId = m.Id;
+            ManNameTBX.Text = m.Name;
         }
 
         private void AddManBTN_Click(object sender, RoutedEventArgs e)
@@ -394,11 +492,15 @@ namespace ISIP324_GorbachevE.Pages
 
         private void EditManBTN_Click(object sender, RoutedEventArgs e)
         {
-            var selected = ManufacturersDG.SelectedItem as Manufacturer;
+            int? id = (ManufacturersDG.SelectedItem as Manufacturer)?.Id ?? selectedManId;
             string name = ManNameTBX.Text.Trim();
-            if (selected == null || string.IsNullOrEmpty(name)) return;
+            if (id == null || string.IsNullOrEmpty(name)) return;
 
-            selected.Name = name;
+            var m = Core.Context.Manufacturer.Find(id.Value);
+            if (m == null) return;
+
+            m.Name = name;
+            Core.Context.Entry(m).State = EntityState.Modified;
             Core.Context.SaveChanges();
             LoadAll();
         }
@@ -406,7 +508,9 @@ namespace ISIP324_GorbachevE.Pages
         private void ProductTypesDG_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             var t = ProductTypesDG.SelectedItem as ProductType;
-            if (t != null) PTypeNameTBX.Text = t.Name;
+            if (t == null) return;
+            selectedPTypeId = t.Id;
+            PTypeNameTBX.Text = t.Name;
         }
 
         private void AddPTypeBTN_Click(object sender, RoutedEventArgs e)
@@ -422,11 +526,15 @@ namespace ISIP324_GorbachevE.Pages
 
         private void EditPTypeBTN_Click(object sender, RoutedEventArgs e)
         {
-            var selected = ProductTypesDG.SelectedItem as ProductType;
+            int? id = (ProductTypesDG.SelectedItem as ProductType)?.Id ?? selectedPTypeId;
             string name = PTypeNameTBX.Text.Trim();
-            if (selected == null || string.IsNullOrEmpty(name)) return;
+            if (id == null || string.IsNullOrEmpty(name)) return;
 
-            selected.Name = name;
+            var t = Core.Context.ProductType.Find(id.Value);
+            if (t == null) return;
+
+            t.Name = name;
+            Core.Context.Entry(t).State = EntityState.Modified;
             Core.Context.SaveChanges();
             LoadAll();
         }
@@ -435,6 +543,7 @@ namespace ISIP324_GorbachevE.Pages
         {
             var s = ServiceTypesDG.SelectedItem as ServiceType;
             if (s == null) return;
+            selectedServiceId = s.Id;
             ServiceNameTBX.Text = s.Name;
             ServicePriceTBX.Text = s.Price.ToString();
         }
@@ -457,16 +566,20 @@ namespace ISIP324_GorbachevE.Pages
 
         private void EditServiceBTN_Click(object sender, RoutedEventArgs e)
         {
-            var selected = ServiceTypesDG.SelectedItem as ServiceType;
+            int? id = (ServiceTypesDG.SelectedItem as ServiceType)?.Id ?? selectedServiceId;
             string name = ServiceNameTBX.Text.Trim();
-            if (selected == null || string.IsNullOrEmpty(name) || !Core.TryParseDecimal(ServicePriceTBX.Text, out decimal price))
+            if (id == null || string.IsNullOrEmpty(name) || !Core.TryParseDecimal(ServicePriceTBX.Text, out decimal price))
             {
                 MessageBox.Show("Выберите услугу и введите корректные данные.");
                 return;
             }
 
-            selected.Name = name;
-            selected.Price = price;
+            var s = Core.Context.ServiceType.Find(id.Value);
+            if (s == null) return;
+
+            s.Name = name;
+            s.Price = price;
+            Core.Context.Entry(s).State = EntityState.Modified;
             Core.Context.SaveChanges();
             LoadAll();
         }
