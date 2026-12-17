@@ -7,7 +7,7 @@
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800"
       Title="ManagerPage"  Loaded="Page_Loaded">
-        <Grid>
+    <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
@@ -35,9 +35,9 @@
                                 <DataGridTextColumn Header="№" Binding="{Binding Id}"/>
                                 <DataGridTextColumn Header="Дата и время" Binding="{Binding DateTimeText}"/>
                                 <DataGridTextColumn Header="Мастер" Binding="{Binding MasterName}"/>
-                                <DataGridTextColumn Header="Услуга" Binding="{Binding ServiceName}"/>
+                                <DataGridTextColumn Header="Услуга" Binding="{Binding ServiceType.Name}"/>
                                 <DataGridTextColumn Header="Клиент" Binding="{Binding ClientName}"/>
-                                <DataGridTextColumn Header="Статус" Binding="{Binding StatusName}"/>
+                                <DataGridTextColumn Header="Статус" Binding="{Binding AppointmentStatus.Name}"/>
                             </DataGrid.Columns>
                         </DataGrid>
                         <StackPanel Grid.Row="1">
@@ -45,7 +45,7 @@
                                 <TextBlock Text="Поиск клиента:"/>
                                 <TextBox x:Name="ClientSearchTBX" TextChanged="ClientSearchTBX_TextChanged"/>
                                 <TextBlock Text="Клиент:"/>
-                                <ComboBox x:Name="AppClientCB" DisplayMemberPath="DisplayText"/>
+                                <ComboBox x:Name="AppClientCB" DisplayMemberPath="DisplayInfo"/>
                                 <TextBlock Text="Мастер:"/>
                                 <ComboBox x:Name="AppMasterCB" DisplayMemberPath="FullName"/>
                                 <TextBlock Text="Услуга:"/>
@@ -80,11 +80,11 @@
                         <DataGrid x:Name="OrdersDG" Grid.Row="0" AutoGenerateColumns="False" IsReadOnly="True">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="№" Binding="{Binding Id}"/>
-                                <DataGridTextColumn Header="Клиент" Binding="{Binding ClientName}"/>
-                                <DataGridTextColumn Header="Телефон" Binding="{Binding ClientPhone}"/>
+                                <DataGridTextColumn Header="Клиент" Binding="{Binding User.FullName}"/>
+                                <DataGridTextColumn Header="Телефон" Binding="{Binding User.Phone}"/>
                                 <DataGridTextColumn Header="Получение" Binding="{Binding PickupDate, StringFormat=dd.MM.yyyy}"/>
-                                <DataGridTextColumn Header="Оплата" Binding="{Binding PaymentName}"/>
-                                <DataGridTextColumn Header="Статус" Binding="{Binding StatusName}"/>
+                                <DataGridTextColumn Header="Оплата" Binding="{Binding PaymentMethod.Name}"/>
+                                <DataGridTextColumn Header="Статус" Binding="{Binding OrderStatus.Name}"/>
                                 <DataGridTextColumn Header="Состав" Binding="{Binding ItemsSummary}"/>
                                 <DataGridTextColumn Header="Сумма" Binding="{Binding TotalSum, StringFormat={}{0:F2} ₽}"/>
                             </DataGrid.Columns>
@@ -106,8 +106,8 @@
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="№" Binding="{Binding Id}"/>
                                 <DataGridTextColumn Header="Название" Binding="{Binding Name}"/>
-                                <DataGridTextColumn Header="Тип" Binding="{Binding ProductTypeName}"/>
-                                <DataGridTextColumn Header="Производитель" Binding="{Binding ManufacturerName}"/>
+                                <DataGridTextColumn Header="Тип" Binding="{Binding ProductType.Name}"/>
+                                <DataGridTextColumn Header="Производитель" Binding="{Binding Manufacturer.Name}"/>
                                 <DataGridTextColumn Header="Цена" Binding="{Binding Price, StringFormat={}{0:F2}}"/>
                                 <DataGridTextColumn Header="Скидка %" Binding="{Binding DiscountPercent}"/>
                                 <DataGridTextColumn Header="Оценка" Binding="{Binding Rating}"/>

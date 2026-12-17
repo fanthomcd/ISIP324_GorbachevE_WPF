@@ -13,6 +13,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using System.Data.Entity;
 
 namespace ISIP324_GorbachevE.Pages
 {
@@ -37,7 +38,7 @@ namespace ISIP324_GorbachevE.Pages
         {
             if (Core.IsAuthorized)
             {
-                var role = Core.Context.Set<Role>().FirstOrDefault(r => r.Id == Core.CurrentUser.RoleId);
+                var role = Core.Context.Role.FirstOrDefault(r => r.Id == Core.CurrentUser.RoleId);
                 UserInfoTB.Text = $"Вы вошли как: {Core.CurrentUser.FullName} ({role?.Name})";
                 LoginBTN.Content = "Выйти";
                 AccountBTN.Visibility = Visibility.Visible;
@@ -58,12 +59,12 @@ namespace ISIP324_GorbachevE.Pages
         private void LoadFilters()
         {
             isLoading = true;
-            var services = Core.Context.Set<ServiceType>().OrderBy(s => s.Name).ToList();
+            var services = Core.Context.ServiceType.OrderBy(s => s.Name).ToList();
             services.Insert(0, new ServiceType { Id = 0, Name = "Все услуги" });
             ServiceTypeCB.ItemsSource = services;
             ServiceTypeCB.SelectedIndex = 0;
 
-            var masters = Core.Context.Set<User>().Where(u => u.RoleId == 2 && !u.IsFrozen).OrderBy(u => u.FullName).ToList();
+            var masters = Core.Context.User.Where(u => u.RoleId == 2 && !u.IsFrozen).OrderBy(u => u.FullName).ToList();
             masters.Insert(0, new User { Id = 0, FullName = "Все мастера" });
             MasterCB.ItemsSource = masters;
             MasterCB.SelectedIndex = 0;
@@ -77,35 +78,31 @@ namespace ISIP324_GorbachevE.Pages
             int serviceId = (ServiceTypeCB.SelectedItem as ServiceType)?.Id ?? 0;
             int masterId = (MasterCB.SelectedItem as User)?.Id ?? 0;
 
-            var masters = Core.Context.Set<User>().Where(u => u.RoleId == 2 && !u.IsFrozen).OrderBy(u => u.FullName).ToList();
-            var masterServices = Core.Context.Set<MasterService>().ToList();
-            var allServices = Core.Context.Set<ServiceType>().ToList();
+            var query = Core.Context.User
+                .Include(u => u.MasterService.Select(ms => ms.ServiceType))
+                .Where(u => u.RoleId == 2 && !u.IsFrozen);
 
             if (masterId > 0)
-                masters = masters.Where(m => m.Id == masterId).ToList();
+                query = query.Where(m => m.Id == masterId);
 
-            var cards = new List<MasterCardItem>();
+            var masters = query.OrderBy(u => u.FullName).ToList();
+            var result = new List<User>();
+
             foreach (var m in masters)
             {
-                var ids = masterServices.Where(ms => ms.UserId == m.Id).Select(ms => ms.ServiceTypeId).ToList();
-                if (serviceId > 0 && !ids.Contains(serviceId)) continue;
-
-                var mServices = allServices.Where(s => ids.Contains(s.Id)).OrderBy(s => s.Name).ToList();
+                var mServices = m.MasterService.Select(ms => ms.ServiceType).OrderBy(s => s.Name).ToList();
                 if (mServices.Count == 0) continue;
+                if (serviceId > 0 && !mServices.Any(s => s.Id == serviceId)) continue;
 
-                ServiceType preselected = serviceId > 0
+                m.AvailableServices = mServices;
+                m.SelectedService = serviceId > 0
                     ? mServices.FirstOrDefault(s => s.Id == serviceId)
                     : mServices.First();
 
-                cards.Add(new MasterCardItem
-                {
-                    Master = m,
-                    Services = mServices,
-                    SelectedService = preselected
-                });
+                result.Add(m);
             }
 
-            MastersLB.ItemsSource = cards;
+            MastersLB.ItemsSource = result;
         }
 
         private void Filter_Changed(object sender, SelectionChangedEventArgs e)
@@ -124,13 +121,13 @@ namespace ISIP324_GorbachevE.Pages
 
         private void ShowAppointments_Click(object sender, RoutedEventArgs e)
         {
-            var card = (sender as Button)?.DataContext as MasterCardItem;
-            if (card == null || card.SelectedService == null)
+            var master = (sender as Button)?.DataContext as User;
+            if (master == null || master.SelectedService == null)
             {
                 MessageBox.Show("Выберите услугу у мастера.");
                 return;
             }
-            NavigationService.Navigate(new AppointmentsListPage(card.Master.Id, card.SelectedService.Id));
+            NavigationService.Navigate(new AppointmentsListPage(master.Id, master.SelectedService.Id));
         }
 
         private void LoginBTN_Click(object sender, RoutedEventArgs e)

@@ -44,16 +44,13 @@ namespace ISIP324_GorbachevE.Pages
         {
             Core.Context = new CosmicLodgeDatabaseEntities();
 
-            var roles = Core.Context.Set<Role>().OrderBy(r => r.Id).ToList();
-            RoleCB.ItemsSource = roles;
+            RoleCB.ItemsSource = Core.Context.Role.OrderBy(r => r.Id).ToList();
             RoleCB.SelectedIndex = 0;
 
-            var users = Core.Context.Set<User>().OrderBy(u => u.Id).ToList();
-            UsersDG.ItemsSource = users.Select(u => new UserView
-            {
-                Source = u,
-                RoleName = roles.FirstOrDefault(r => r.Id == u.RoleId)?.Name
-            }).ToList();
+            UsersDG.ItemsSource = Core.Context.User
+                .Include(u => u.Role)
+                .OrderBy(u => u.Id)
+                .ToList();
 
             selectedUserId = null;
             FreezeBTN.Content = "Заморозить";
@@ -61,10 +58,9 @@ namespace ISIP324_GorbachevE.Pages
 
         private void UsersDG_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            var view = UsersDG.SelectedItem as UserView;
-            if (view == null) return;
+            var u = UsersDG.SelectedItem as User;
+            if (u == null) return;
 
-            var u = view.Source;
             selectedUserId = u.Id;
             FullNameTBX.Text = u.FullName;
             PhoneTBX.Text = u.Phone;
@@ -87,7 +83,7 @@ namespace ISIP324_GorbachevE.Pages
             }
 
             string login = LoginTBX.Text.Trim();
-            if (Core.Context.Set<User>().Any(u => u.Login == login))
+            if (Core.Context.User.Any(u => u.Login == login))
             {
                 MessageBox.Show("Пользователь с таким логином уже существует.");
                 return;
@@ -95,7 +91,7 @@ namespace ISIP324_GorbachevE.Pages
 
             try
             {
-                Core.Context.Set<User>().Add(new User
+                Core.Context.User.Add(new User
                 {
                     FullName = FullNameTBX.Text.Trim(),
                     Phone = PhoneTBX.Text.Trim(),
@@ -117,7 +113,7 @@ namespace ISIP324_GorbachevE.Pages
 
         private void EditUserBTN_Click(object sender, RoutedEventArgs e)
         {
-            int? id = (UsersDG.SelectedItem as UserView)?.Id ?? selectedUserId;
+            int? id = (UsersDG.SelectedItem as User)?.Id ?? selectedUserId;
             if (id == null || RoleCB.SelectedValue == null)
             {
                 MessageBox.Show("Выберите пользователя.");
@@ -134,7 +130,7 @@ namespace ISIP324_GorbachevE.Pages
             }
 
             string login = LoginTBX.Text.Trim();
-            if (Core.Context.Set<User>().Any(x => x.Login == login && x.Id != id.Value))
+            if (Core.Context.User.Any(x => x.Login == login && x.Id != id.Value))
             {
                 MessageBox.Show("Такой логин уже занят.");
                 return;
@@ -142,11 +138,11 @@ namespace ISIP324_GorbachevE.Pages
 
             try
             {
-                var u = Core.Context.Set<User>().FirstOrDefault(x => x.Id == id.Value);
+                var u = Core.Context.User.FirstOrDefault(x => x.Id == id.Value);
                 if (u == null) return;
 
                 int newRoleId = (int)RoleCB.SelectedValue;
-                var newRole = Core.Context.Set<Role>().FirstOrDefault(r => r.Id == newRoleId);
+                var newRole = Core.Context.Role.FirstOrDefault(r => r.Id == newRoleId);
 
                 u.FullName = FullNameTBX.Text.Trim();
                 u.Phone = PhoneTBX.Text.Trim();
@@ -172,7 +168,7 @@ namespace ISIP324_GorbachevE.Pages
 
         private void ToggleFreezeBTN_Click(object sender, RoutedEventArgs e)
         {
-            int? id = (UsersDG.SelectedItem as UserView)?.Id ?? selectedUserId;
+            int? id = (UsersDG.SelectedItem as User)?.Id ?? selectedUserId;
             if (id == null)
             {
                 MessageBox.Show("Выберите пользователя.");
@@ -185,7 +181,7 @@ namespace ISIP324_GorbachevE.Pages
                 return;
             }
 
-            var u = Core.Context.Set<User>().FirstOrDefault(x => x.Id == id.Value);
+            var u = Core.Context.User.FirstOrDefault(x => x.Id == id.Value);
             if (u == null) return;
 
             u.IsFrozen = !u.IsFrozen;
@@ -196,7 +192,7 @@ namespace ISIP324_GorbachevE.Pages
 
         private void DeleteUserBTN_Click(object sender, RoutedEventArgs e)
         {
-            int? id = (UsersDG.SelectedItem as UserView)?.Id ?? selectedUserId;
+            int? id = (UsersDG.SelectedItem as User)?.Id ?? selectedUserId;
             if (id == null)
             {
                 MessageBox.Show("Выберите пользователя.");
@@ -209,12 +205,12 @@ namespace ISIP324_GorbachevE.Pages
                 return;
             }
 
-            var u = Core.Context.Set<User>().FirstOrDefault(x => x.Id == id.Value);
+            var u = Core.Context.User.FirstOrDefault(x => x.Id == id.Value);
             if (u == null) return;
 
             try
             {
-                Core.Context.Set<User>().Remove(u);
+                Core.Context.User.Remove(u);
                 Core.Context.SaveChanges();
                 LoadData();
             }

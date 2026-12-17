@@ -14,89 +14,84 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 
-
-    namespace ISIP324_GorbachevE.Pages
+namespace ISIP324_GorbachevE.Pages
+{
+    public partial class AppointmentsListPage : Page
     {
-        public partial class AppointmentsListPage : Page
+        private int masterId;
+        private int serviceTypeId;
+
+        public AppointmentsListPage(int mId, int sId)
         {
-            private int masterId;
-            private int serviceTypeId;
+            masterId = mId;
+            serviceTypeId = sId;
+            InitializeComponent();
+        }
 
-            public AppointmentsListPage(int mId, int sId)
+        private void Page_Loaded(object sender, RoutedEventArgs e)
+        {
+            LoadAppointments();
+        }
+
+        private void LoadAppointments()
+        {
+            var master = Core.Context.User.FirstOrDefault(u => u.Id == masterId);
+            var service = Core.Context.ServiceType.FirstOrDefault(s => s.Id == serviceTypeId);
+            HeaderTB.Text = $"{master?.FullName} — {service?.Name}";
+
+            var list = Core.Context.Appointment
+                .Where(a => a.MasterUserId == masterId
+                         && a.ServiceTypeId == serviceTypeId
+                         && a.ClientUserId == null
+                         && a.AppointmentStatusId == 1)
+                .OrderBy(a => a.AppointmentDateTime)
+                .ToList();
+
+            if (FilterDP.SelectedDate.HasValue)
             {
-                masterId = mId;
-                serviceTypeId = sId;
-                InitializeComponent();
+                DateTime d = FilterDP.SelectedDate.Value.Date;
+                list = list.Where(a => a.AppointmentDateTime.Date == d).ToList();
             }
 
-            private void Page_Loaded(object sender, RoutedEventArgs e)
+            AppointmentsLB.ItemsSource = list;
+        }
+
+        private void FilterDP_SelectedDateChanged(object sender, SelectionChangedEventArgs e)
+        {
+            LoadAppointments();
+        }
+
+        private void ClearDateBTN_Click(object sender, RoutedEventArgs e)
+        {
+            FilterDP.SelectedDate = null;
+            LoadAppointments();
+        }
+
+        private void BookBTN_Click(object sender, RoutedEventArgs e)
+        {
+            if (!Core.IsAuthorized)
             {
-                LoadAppointments();
+                MessageBox.Show("Для записи необходимо войти в аккаунт.");
+                NavigationService.Navigate(new LoginPage());
+                return;
             }
 
-            private void LoadAppointments()
+            if (!Core.IsClient)
             {
-                var master = Core.Context.Set<User>().FirstOrDefault(u => u.Id == masterId);
-                var service = Core.Context.Set<ServiceType>().FirstOrDefault(s => s.Id == serviceTypeId);
-                HeaderTB.Text = $"{master?.FullName} — {service?.Name}";
-
-                var list = Core.Context.Set<Appointment>()
-                    .Where(a => a.MasterUserId == masterId
-                             && a.ServiceTypeId == serviceTypeId
-                             && a.ClientUserId == null
-                             && a.AppointmentStatusId == 1)
-                    .OrderBy(a => a.AppointmentDateTime)
-                    .ToList();
-
-                if (FilterDP.SelectedDate.HasValue)
-                {
-                    DateTime d = FilterDP.SelectedDate.Value.Date;
-                    list = list.Where(a => a.AppointmentDateTime.Date == d).ToList();
-                }
-
-                AppointmentsLB.ItemsSource = list.Select(a => new AppointmentView
-                {
-                    Id = a.Id,
-                    Source = a
-                }).ToList();
+                MessageBox.Show("Самостоятельная запись доступна только клиентам.");
+                return;
             }
 
-            private void FilterDP_SelectedDateChanged(object sender, SelectionChangedEventArgs e)
-            {
-                LoadAppointments();
-            }
+            var item = (sender as Button)?.DataContext as Appointment;
+            if (item == null) return;
 
-            private void ClearDateBTN_Click(object sender, RoutedEventArgs e)
-            {
-                FilterDP.SelectedDate = null;
-                LoadAppointments();
-            }
+            NavigationService.Navigate(new SelectedAppointmentPage(item.Id));
+        }
 
-            private void BookBTN_Click(object sender, RoutedEventArgs e)
-            {
-                if (!Core.IsAuthorized)
-                {
-                    MessageBox.Show("Для записи необходимо войти в аккаунт.");
-                    NavigationService.Navigate(new LoginPage());
-                    return;
-                }
-
-                if (!Core.IsClient)
-                {
-                    MessageBox.Show("Самостоятельная запись доступна только клиентам.");
-                    return;
-                }
-
-                var item = (sender as Button)?.DataContext as AppointmentView;
-                if (item == null) return;
-
-                NavigationService.Navigate(new SelectedAppointmentPage(item.Id));
-            }
-
-            private void BackBTN_Click(object sender, RoutedEventArgs e)
-            {
-                if (NavigationService != null && NavigationService.CanGoBack)
-                    NavigationService.GoBack();
-            }
+        private void BackBTN_Click(object sender, RoutedEventArgs e)
+        {
+            if (NavigationService != null && NavigationService.CanGoBack)
+                NavigationService.GoBack();
         }
     }
+}

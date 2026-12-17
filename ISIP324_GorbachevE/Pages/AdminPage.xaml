@@ -29,7 +29,7 @@
                 <DataGridTextColumn Header="ФИО" Binding="{Binding FullName}" Width="2*"/>
                 <DataGridTextColumn Header="Телефон" Binding="{Binding Phone}" Width="*"/>
                 <DataGridTextColumn Header="Логин" Binding="{Binding Login}" Width="*"/>
-                <DataGridTextColumn Header="Роль" Binding="{Binding RoleName}" Width="*"/>
+                <DataGridTextColumn Header="Роль" Binding="{Binding Role.Name}" Width="*"/>
                 <DataGridTextColumn Header="Статус" Binding="{Binding StatusText}" Width="*"/>
             </DataGrid.Columns>
         </DataGrid>

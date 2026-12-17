@@ -54,19 +54,11 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="{Binding Master.FullName}" TextAlignment="Left"/>
+                                <TextBlock Text="{Binding FullName}" TextAlignment="Left"/>
                                 <TextBlock Text="{Binding ServicesSummary}" TextWrapping="Wrap" TextAlignment="Left"/>
                             </StackPanel>
-                            <ComboBox Grid.Column="1"
-                              VerticalAlignment="Center"
-                              Margin="10,0"
-                              ItemsSource="{Binding Services}"
-                              SelectedItem="{Binding SelectedService}"
-                              DisplayMemberPath="Name"/>
-                            <Button Grid.Column="2"
-                            VerticalAlignment="Center"
-                            Content="Записи"
-                            Click="ShowAppointments_Click"/>
+                            <ComboBox Grid.Column="1" VerticalAlignment="Center" Margin="10,0" ItemsSource="{Binding AvailableServices}" SelectedItem="{Binding SelectedService}" DisplayMemberPath="Name"/>
+                            <Button Grid.Column="2" VerticalAlignment="Center" Content="Записи" Click="ShowAppointments_Click"/>
                         </Grid>
                     </Border>
                 </DataTemplate>

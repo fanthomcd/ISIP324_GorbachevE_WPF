@@ -47,4 +47,11 @@
         <Setter Property="Height" Value="33"/>
         <Setter Property="Cursor" Value="IBeam"/>
     </Style>
+    <Style TargetType="ComboBox">
+        <Setter Property="BorderThickness" Value="2"/>
+        <Setter Property="BorderBrush" Value="BlueViolet"/>
+        <Setter Property="Padding" Value="4"/>
+        <Setter Property="Height" Value="40"/>
+        <Setter Property="Cursor" Value="IBeam"/>
+    </Style>
 </ResourceDictionary>

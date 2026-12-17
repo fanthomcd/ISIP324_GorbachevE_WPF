@@ -7,47 +7,47 @@
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800"
       Title="AccountPage" Loaded="Page_Loaded">
-        <Grid>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-            </Grid.RowDefinitions>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
 
-            <Grid Grid.Row="0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-                <Button x:Name="BackBTN" Content="Назад" Click="BackBTN_Click" Grid.Column="0"/>
-                <TextBlock x:Name="HeaderTB" Text="Аккаунт" Style="{StaticResource HTBlS}" Grid.Column="1"/>
-            </Grid>
-
-            <TabControl Grid.Row="1">
-                <TabItem Header="Мои записи">
-                    <DataGrid x:Name="AppointmentsDG" AutoGenerateColumns="False" IsReadOnly="True">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="Дата и время" Binding="{Binding DateTimeText}"/>
-                            <DataGridTextColumn Header="Услуга" Binding="{Binding ServiceName}"/>
-                            <DataGridTextColumn Header="Мастер" Binding="{Binding MasterName}"/>
-                            <DataGridTextColumn Header="Оплата" Binding="{Binding PaymentName}"/>
-                            <DataGridTextColumn Header="Статус" Binding="{Binding StatusName}"/>
-                            <DataGridTextColumn Header="Комментарий" Binding="{Binding Comment}"/>
-                        </DataGrid.Columns>
-                    </DataGrid>
-                </TabItem>
-                <TabItem Header="Мои заказы">
-                    <DataGrid x:Name="OrdersDG" AutoGenerateColumns="False" IsReadOnly="True">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="№" Binding="{Binding Id}"/>
-                            <DataGridTextColumn Header="Оформлен" Binding="{Binding CreatedAt, StringFormat=dd.MM.yyyy HH:mm}"/>
-                            <DataGridTextColumn Header="Получение" Binding="{Binding PickupDate, StringFormat=dd.MM.yyyy}"/>
-                            <DataGridTextColumn Header="Оплата" Binding="{Binding PaymentName}"/>
-                            <DataGridTextColumn Header="Статус" Binding="{Binding StatusName}"/>
-                            <DataGridTextColumn Header="Состав" Binding="{Binding ItemsSummary}"/>
-                            <DataGridTextColumn Header="Сумма" Binding="{Binding TotalSum, StringFormat={}{0:F2} ₽}"/>
-                        </DataGrid.Columns>
-                    </DataGrid>
-                </TabItem>
-            </TabControl>
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Button x:Name="BackBTN" Content="Назад" Click="BackBTN_Click" Grid.Column="0"/>
+            <TextBlock x:Name="HeaderTB" Text="Аккаунт" Style="{StaticResource HTBlS}" Grid.Column="1"/>
         </Grid>
-    </Page>
+
+        <TabControl Grid.Row="1">
+            <TabItem Header="Мои записи">
+                <DataGrid x:Name="AppointmentsDG" AutoGenerateColumns="False" IsReadOnly="True">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Дата и время" Binding="{Binding DateTimeText}"/>
+                        <DataGridTextColumn Header="Услуга" Binding="{Binding ServiceType.Name}"/>
+                        <DataGridTextColumn Header="Мастер" Binding="{Binding MasterName}"/>
+                        <DataGridTextColumn Header="Оплата" Binding="{Binding PaymentMethod.Name}"/>
+                        <DataGridTextColumn Header="Статус" Binding="{Binding AppointmentStatus.Name}"/>
+                        <DataGridTextColumn Header="Комментарий" Binding="{Binding Comment}"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+            <TabItem Header="Мои заказы">
+                <DataGrid x:Name="OrdersDG" AutoGenerateColumns="False" IsReadOnly="True">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="№" Binding="{Binding Id}"/>
+                        <DataGridTextColumn Header="Оформлен" Binding="{Binding CreatedAt, StringFormat=dd.MM.yyyy HH:mm}"/>
+                        <DataGridTextColumn Header="Получение" Binding="{Binding PickupDate, StringFormat=dd.MM.yyyy}"/>
+                        <DataGridTextColumn Header="Оплата" Binding="{Binding PaymentMethod.Name}"/>
+                        <DataGridTextColumn Header="Статус" Binding="{Binding OrderStatus.Name}"/>
+                        <DataGridTextColumn Header="Состав" Binding="{Binding ItemsSummary}"/>
+                        <DataGridTextColumn Header="Сумма" Binding="{Binding TotalSum, StringFormat={}{0:F2} ₽}"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</Page>

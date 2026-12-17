@@ -13,18 +13,13 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using System.Data.Entity;
 
 namespace ISIP324_GorbachevE.Pages
 {
-    public class MasterServiceCheckItem
-    {
-        public ServiceType Service { get; set; }
-        public bool IsSelected { get; set; }
-    }
-
     public partial class MasterPage : Page
     {
-        private List<MasterServiceCheckItem> serviceItems = new List<MasterServiceCheckItem>();
+        private List<ServiceType> allServices = new List<ServiceType>();
 
         public MasterPage()
         {
@@ -48,40 +43,30 @@ namespace ISIP324_GorbachevE.Pages
         private void LoadData()
         {
             int masterId = Core.CurrentUser.Id;
-            var allServices = Core.Context.Set<ServiceType>().OrderBy(s => s.Name).ToList();
-            var statuses = Core.Context.Set<AppointmentStatus>().ToList();
 
-            var apps = Core.Context.Set<Appointment>()
+            AppointmentsLB.SelectedItem = null;
+            AppointmentsLB.ItemsSource = Core.Context.Appointment
+                .Include(a => a.ServiceType)
+                .Include(a => a.AppointmentStatus)
                 .Where(a => a.MasterUserId == masterId)
                 .OrderBy(a => a.AppointmentDateTime)
                 .ToList();
 
-            AppointmentsLB.SelectedItem = null;
-            AppointmentsLB.ItemsSource = apps.Select(a => new AppointmentView
-            {
-                Id = a.Id,
-                Source = a,
-                ServiceName = allServices.FirstOrDefault(s => s.Id == a.ServiceTypeId)?.Name,
-                StatusName = statuses.FirstOrDefault(s => s.Id == a.AppointmentStatusId)?.Name
-            }).ToList();
-
-            var myServiceIds = Core.Context.Set<MasterService>()
+            allServices = Core.Context.ServiceType.OrderBy(s => s.Name).ToList();
+            var myServiceIds = Core.Context.MasterService
                 .Where(ms => ms.UserId == masterId)
                 .Select(ms => ms.ServiceTypeId)
                 .ToList();
 
-            serviceItems = allServices.Select(s => new MasterServiceCheckItem
-            {
-                Service = s,
-                IsSelected = myServiceIds.Contains(s.Id)
-            }).ToList();
+            foreach (var s in allServices)
+                s.IsSelected = myServiceIds.Contains(s.Id);
 
-            ServicesLB.ItemsSource = serviceItems;
+            ServicesLB.ItemsSource = allServices;
         }
 
         private void AppointmentsLB_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            var app = AppointmentsLB.SelectedItem as AppointmentView;
+            var app = AppointmentsLB.SelectedItem as Appointment;
             if (app == null) return;
 
             AppointmentsLB.SelectedItem = null;
@@ -91,16 +76,16 @@ namespace ISIP324_GorbachevE.Pages
         private void SaveServicesBTN_Click(object sender, RoutedEventArgs e)
         {
             int masterId = Core.CurrentUser.Id;
-            var existing = Core.Context.Set<MasterService>().Where(ms => ms.UserId == masterId).ToList();
-            Core.Context.Set<MasterService>().RemoveRange(existing);
+            var existing = Core.Context.MasterService.Where(ms => ms.UserId == masterId).ToList();
+            Core.Context.MasterService.RemoveRange(existing);
             Core.Context.SaveChanges();
 
-            foreach (var item in serviceItems.Where(x => x.IsSelected))
+            foreach (var s in allServices.Where(x => x.IsSelected))
             {
-                Core.Context.Set<MasterService>().Add(new MasterService
+                Core.Context.MasterService.Add(new MasterService
                 {
                     UserId = masterId,
-                    ServiceTypeId = item.Service.Id
+                    ServiceTypeId = s.Id
                 });
             }
             Core.Context.SaveChanges();
